@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AGENTIC MENTOR — Mission Control for Agent Operators</title>
+<meta name="description" content="Learn to command AI agents: create them, orchestrate them in parallel, manage memory and tokens, stop hallucinations, and ship monetizable products in hours.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@300;400;500;600;700&family=IBM+Plex+Mono:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=3">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⬢</text></svg>">
+</head>
+<body>
+<div class="scanlines" aria-hidden="true"></div>
+<div class="noise" aria-hidden="true"></div>
+
+<div class="app">
+  <!-- ===== LEFT RAIL ===== -->
+  <aside class="rail" id="rail">
+    <div class="rail-head">
+      <div class="logo">
+        <span class="logo-hex">⬢</span>
+        <div class="logo-text">
+          <span class="logo-name">AGENTIC<b>MENTOR</b></span>
+          <span class="logo-sub">MISSION CONTROL // OPERATOR TRAINING</span>
+        </div>
+      </div>
+      <div class="rail-progress">
+        <div class="rail-progress-label">
+          <span>OPERATOR READINESS</span>
+          <span id="progress-pct">0%</span>
+        </div>
+        <div class="meter"><div class="meter-fill" id="progress-bar"></div></div>
+      </div>
+    </div>
+    <nav class="rail-nav" id="nav"></nav>
+    <div class="rail-foot">
+      <div class="status-line"><span class="blink">▮</span> SYS NOMINAL · <span id="clock">--:--</span></div>
+      <button class="reset-btn" id="reset-progress" title="Reset all progress">⟲ RESET PROGRESS</button>
+    </div>
+  </aside>
+
+  <button class="rail-toggle" id="rail-toggle" aria-label="Toggle navigation">☰</button>
+
+  <!-- ===== MAIN VIEWPORT ===== -->
+  <main class="viewport" id="viewport">
+    <!-- content injected by app.js -->
+  </main>
+</div>
+
+<script src="data.js?v=3"></script>
+<script src="sprints.js?v=3"></script>
+<script src="labs.js?v=3"></script>
+<script src="app.js?v=3"></script>
+</body>
+</html>
