@@ -7,7 +7,7 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` landed (committed) · no
 
 - [x] **0. Scaffolding** — PHASE3_PLAN.md, PHASE3_STATE.md, PHASE3_HANDOFF.md created.
 - [x] **A1. m13 OAuth walkthrough** — spec: docs/specs/a-content-gaps.md · 3 URLs verified 2026-07-14, registered
-- [ ] **A2. m10 LLM-as-judge worked example** — same spec file
+- [x] **A2. m10 LLM-as-judge worked example** — m10l1: rubric → judge prompt → scored run w/ disagreement → 20-label validation; biases named; drill + check; no new URLs
 - [ ] **A3. m9 cost-cap worked example** — same spec file
 - [ ] **B. Legacy drills m1–m14** — spec: docs/specs/b-legacy-drills.md
   - [ ] B1 range m1–m4 drafted / reviewed / merged
@@ -40,4 +40,5 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` landed (committed) · no
 | # | Hash | What |
 |---|---|---|
 | 1 | 35a9bb0 | Scaffolding docs |
-| 2 | (this) | A1: m13l1 OAuth walkthrough + spec A + registry, ?v=7 |
+| 2 | a4ba8fe | A1: m13l1 OAuth walkthrough + spec A + registry, ?v=7 |
+| 3 | (this) | A2: m10l1 worked LLM-as-judge example |

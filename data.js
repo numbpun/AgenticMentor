@@ -1270,7 +1270,63 @@ report          pass rate overall + per category + the failures</pre></div>
 </table>
 <p>Prefer them in that order: code graders are free and incorruptible; model graders are flexible but need auditing (never let the same model grade its own output — that's m6l2's rule wearing a lab coat).</p>
 <div class="callout intel"><span class="co-label">THE 20-CASE RULE</span>
-Twenty realistic cases with expected outcomes beats zero perfect benchmarks. Your eval doesn't need to be science — it needs to catch regressions and settle "did that prompt change help?" with a number instead of a feeling.</div>`,
+Twenty realistic cases with expected outcomes beats zero perfect benchmarks. Your eval doesn't need to be science — it needs to catch regressions and settle "did that prompt change help?" with a number instead of a feeling.</div>
+<h3>Worked example — an LLM judge you can trust</h3>
+<p>Model graders are the flexible row of the table — and the one that lies to you if unaudited. Here is the full discipline on a concrete task: grading the summaries your agent writes.</p>
+<div class="code-wrap"><div class="code-title">STEP 1 — RUBRIC.md: binary criteria, not vibes</div>
+<pre>A summary PASSES only if ALL three hold:
+1. GROUNDED   every claim appears in the source (no additions)
+2. COVERAGE   the source's single most important point is present
+3. LENGTH     under 120 words
+
+Binary per criterion. "Rate 1-10" invites the judge's mood;
+pass/fail per named criterion produces auditable verdicts.</pre></div>
+<div class="code-wrap"><div class="code-title">STEP 2 — the judge prompt (a DIFFERENT model than the judged)</div>
+<pre>You are grading a summary against its source. Apply exactly
+these criteria:
+1. GROUNDED: every claim in the summary appears in the source.
+2. COVERAGE: the source's most important point is present.
+3. LENGTH: the summary is under 120 words.
+
+Return JSON only:
+{ "grounded": "pass|fail", "coverage": "pass|fail",
+  "length": "pass|fail",
+  "evidence": "one line per failure, quoting the offending text" }
+
+SOURCE: [source text]
+SUMMARY: [summary to grade]</pre></div>
+<p>Two rules already in force here: the judge is a <strong>different model</strong> than the one that wrote the summary (m6l2 — a model never grades its own work), and criterion 3 shouldn't even be in the prompt — length is a string check code does for free. It's shown once to make the point: <strong>demote every criterion you can to a code grader; the judge only keeps what code can't check.</strong></p>
+<div class="code-wrap"><div class="code-title">STEP 3 — one scoring run, with an honest disagreement</div>
+<pre>case 07: meeting-notes.txt
+  summary: "...team chose Postgres for the pilot..."
+  source:  "...decision: sqlite for the pilot; Postgres
+            revisited at scale..."
+  judge:   { "grounded": "fail", "evidence": "summary says
+             Postgres chosen; source says sqlite" }
+  verdict: FAIL (grounded)          -> correct catch
+
+case 12: standup.txt
+  judge:   grounded fail — "the summary's 'Friday deadline'
+           is not in the source"
+  human:   source says "end of week" — the judge is WRONG
+           (it counted a paraphrase as an invention)</pre></div>
+<div class="code-wrap"><div class="code-title">STEP 4 — validate the judge BEFORE it validates anything</div>
+<pre>1. Take 20 (source, summary) pairs; label pass/fail YOURSELF
+2. Run the judge on the same 20
+3. agreement = matches / 20
+     18-20  ship it — spot-check monthly
+     15-17  read the disagreements; usually one rubric word is
+            ambiguous ("important point" — says who?)
+     under 15  the judge is noise; fix the rubric or the model
+4. Re-validate whenever the rubric, judge model, or task mix
+   changes. The judge is part of your code now — it regresses.</pre></div>
+<p>Known judge biases to test for, not hope away: <strong>position bias</strong> (prefers the first of two answers — swap the order and re-run), <strong>verbosity bias</strong> (longer looks better), <strong>self-preference</strong> (favors text in its own style — one more reason the judge is a different model).</p>
+<div class="callout"><span class="co-label">PRACTICE DRILL</span>
+Take 20 outputs from this lesson's BUILD eval and hand-label them pass/fail against your rubric. Run the judge on the same 20 and compute agreement. Under 18/20: read every disagreement, fix ONE ambiguous rubric word, re-run. You just calibrated a measurement instrument — most teams never do.</div>
+<div class="callout"><span class="co-label">KNOWLEDGE CHECK</span>
+Q1: Why binary criteria instead of a 1-10 score? <span class="dim">Pass/fail per named criterion is auditable and stable; scalar scores drift with the judge's mood and can't be argued with.</span>
+Q2: Your judge agrees with your labels 13/20. Ship it? <span class="dim">No — that's noise. Read the disagreements, fix the ambiguous criterion or switch judge model, re-validate to 18+.</span>
+Q3: The judge grades outputs from its own model family. The risk? <span class="dim">Self-preference bias — it favors its own style. Use a different model as judge; also test with order swaps for position bias.</span></div>`,
       build: {
         title: "Build a 20-case eval for an agent you already use",
         time: "EST. 25 MIN",
@@ -1286,7 +1342,8 @@ Twenty realistic cases with expected outcomes beats zero perfect benchmarks. You
       proof: [
         "cases.jsonl exists with 20+ cases including restraint cases",
         "I have a graded baseline pass rate written down",
-        "One prompt change was judged by the eval, not by vibes"
+        "One prompt change was judged by the eval, not by vibes",
+        "If I use a model grader: it was validated against 20 of my own labels first"
       ],
       resources: [
         { type: "article", title: "Your AI product needs evals", desc: "The essential practitioner's essay on eval-driven AI development.", url: "https://hamel.dev/blog/posts/evals/", src: "hamel.dev" },
