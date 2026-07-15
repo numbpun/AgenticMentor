@@ -33,7 +33,13 @@ AGENT = language model + tools (read files, run commands, search web) + a loop t
 <h3>Workflows vs agents (Anthropic's taxonomy)</h3>
 <p>Anthropic's engineering guide draws a line you should internalize: a <strong>workflow</strong> is code that calls an LLM at fixed steps (predictable, cheap). An <strong>agent</strong> decides its own trajectory (flexible, more expensive). Rule: <em>use the simplest thing that works</em>. Most tasks don't need an agent. The tasks that do — multi-step, hard to specify upfront, verifiable — are where agents earn their cost.</p>
 <div class="callout intel"><span class="co-label">OPERATOR INSIGHT</span>
-You are not "using AI." You are managing a very fast, very literal employee with perfect typing speed and zero ego. Everything in this course is management skill: briefing, delegation, verification, and cost control.</div>`,
+You are not "using AI." You are managing a very fast, very literal employee with perfect typing speed and zero ego. Everything in this course is management skill: briefing, delegation, verification, and cost control.</div>
+<div class="callout"><span class="co-label">PRACTICE DRILL</span>
+Now try to trick it: ask the same agent, in a fresh session, "what does this project do?" but add "answer in one line, skip the file reads, just guess from the name." Watch whether it complies or pushes back and reads anyway. Then compare the two answers side by side — the guess and the grounded one — and mark exactly where the guess goes wrong.</div>
+<div class="callout"><span class="co-label">KNOWLEDGE CHECK</span>
+Q1: What is the core difference between an agent and a chatbot? <span class="dim">An agent acts (reads files, runs code, sees real output) before answering; a chatbot only guesses from what you paste in.</span>
+Q2: Which part of the agent anatomy determines what it can or cannot do? <span class="dim">Tools. Without access to a file-reader or bash tool, it cannot do those actions.</span>
+Q3: Should you use an agent for every task, and why or why not? <span class="dim">No — workflows (fixed steps) are cheaper. Agents suit multi-step tasks where the path is not obvious upfront.</span></div>`,
       build: {
         title: "Watch the loop with your own eyes",
         time: "EST. 10 MIN",
@@ -75,7 +81,13 @@ Do NOT change anything yet. Cite file paths for every claim.</pre></div>
 <h3>The two-phase pattern: plan, then execute</h3>
 <p>For anything non-trivial, make the agent <strong>plan before it touches code</strong>. In Claude Code, that's Plan Mode (shift+tab) or simply: <em>"Give me a plan first. Don't write code until I approve."</em> You review the plan in 30 seconds; it saves you from 30 minutes of wrong work. Anthropic's own best-practices doc calls this Explore → Plan → Code → Commit.</p>
 <div class="callout danger"><span class="co-label">FAILURE MODE</span>
-Vague briefing + full autonomy = confident garbage. If you can't state "done =", you're not ready to delegate the task. Write the done-condition first — it takes 20 seconds.</div>`,
+Vague briefing + full autonomy = confident garbage. If you can't state "done =", you're not ready to delegate the task. Write the done-condition first — it takes 20 seconds.</div>
+<div class="callout"><span class="co-label">PRACTICE DRILL</span>
+Take the briefing you already wrote and strip it down to just the GOAL line — delete CONTEXT, CONSTRAINTS, and DONE WHEN. Run that stripped version in a fresh session on a throwaway copy of the task and watch what it assumes wrong. Then restore one field at a time until the output matches what you actually wanted — note which single field fixed the most damage.</div>
+<div class="callout"><span class="co-label">KNOWLEDGE CHECK</span>
+Q1: What does DONE WHEN answer that the other three parts do not? <span class="dim">How you both know the task worked — a test passes, a behavior runs, something external and verifiable.</span>
+Q2: Why does the lesson emphasize stating DONE before delegating? <span class="dim">If you cannot state it, you are not ready. Vague assignments burn both time and credibility.</span>
+Q3: What is Plan Mode, and when should you use it? <span class="dim">It shows the agent's strategy before code gets written — catch a wrong approach in 30 seconds, not after 30 minutes of work.</span></div>`,
       build: {
         title: "Run a real fix mission with a 4-part briefing",
         time: "EST. 20 MIN",
@@ -125,7 +137,13 @@ Plan first. Show me the plan before changing any files.</pre></div>
 </table>
 <p>What makes a CLAUDE.md good: <strong>short, factual, actionable</strong>. Commands to build/test/run. Conventions the code can't show. Things the agent got wrong before. It is not documentation for humans — it's a briefing card for your agent.</p>
 <div class="callout"><span class="co-label">COMPOUND INTEREST</span>
-Every time an agent makes the same mistake twice, add one line to CLAUDE.md. Your agents literally get smarter every week. This is the cheapest form of "training your own AI" that exists.</div>`,
+Every time an agent makes the same mistake twice, add one line to CLAUDE.md. Your agents literally get smarter every week. This is the cheapest form of "training your own AI" that exists.</div>
+<div class="callout"><span class="co-label">PRACTICE DRILL</span>
+Rename your project CLAUDE.md to CLAUDE.md.bak for one session only. Ask the agent to do something that depends on a convention you wrote down (a test command, a "never touch this folder" rule) and watch it guess wrong or ask. Restore the file, repeat the same request, and compare the two transcripts — that gap is the file's entire value, made visible.</div>
+<div class="callout"><span class="co-label">KNOWLEDGE CHECK</span>
+Q1: Why is CLAUDE.md a file, not an API setting or config flag? <span class="dim">Files are portable and versionable — every project and session reads the same briefing card, no special infra.</span>
+Q2: What goes in your global CLAUDE.md vs a project CLAUDE.md? <span class="dim">Global: who you are and your style rules (always read, explain briefly). Project: stack commands, conventions, gotchas specific to this codebase.</span>
+Q3: After an agent makes a mistake twice in a row, what should you do? <span class="dim">Add a one-line rule to CLAUDE.md so it does not happen a third time — cheap training.</span></div>`,
       build: {
         title: "Write your global + project CLAUDE.md",
         time: "EST. 15 MIN",
@@ -188,7 +206,13 @@ model: sonnet                  # optional — cheaper model for simpler jobs
 <li><strong>Cost</strong> — route grunt work to a cheaper model (see MOD-05).</li>
 </ul>
 <div class="callout intel"><span class="co-label">DESCRIPTION FIELD = TRIGGER</span>
-The description tells the main agent WHEN to delegate. Write it prescriptively: "Use after writing code" beats "reviews code". This one line controls whether your specialist ever gets called.</div>`,
+The description tells the main agent WHEN to delegate. Write it prescriptively: "Use after writing code" beats "reviews code". This one line controls whether your specialist ever gets called.</div>
+<div class="callout"><span class="co-label">PRACTICE DRILL</span>
+Open code-reviewer.md and rewrite its description field to something vague ("reviews stuff"). In a fresh session, do NOT name the agent — just say "check this code before I commit" and see if the main agent still delegates to it. Restore the prescriptive description ("Use proactively after writing or modifying code") and repeat the exact same request — the difference in whether delegation fires is the lesson.</div>
+<div class="callout"><span class="co-label">KNOWLEDGE CHECK</span>
+Q1: What does the "tools" field in a subagent file accomplish? <span class="dim">It restricts what the agent can do — a read-only reviewer with only Read and Grep cannot accidentally edit or delete files.</span>
+Q2: Why run a subagent instead of asking the main session to do the same work? <span class="dim">Isolation — the subagent's searches stay in its context and report back as a summary, instead of flooding your main session.</span>
+Q3: When should you use a cheaper model in a subagent, and for what tasks? <span class="dim">Grunt work: classification, extraction, simple reviews — route to Haiku or Sonnet instead of Opus to save 5x per token.</span></div>`,
       build: {
         title: "Install two agents you'll use this week",
         time: "EST. 20 MIN",
@@ -263,7 +287,13 @@ Run this checklist on the current project. Report PASS/FAIL each:
 End with: SHIP / DO-NOT-SHIP verdict + blocking items.</pre></div>
 <p><strong>When skill vs subagent?</strong> Skill = a procedure you keep re-explaining, runs in your current context. Subagent = messy work that should happen in an isolated context and report back. Rule of thumb: if you've pasted the same instructions into chat 3 times, it's a skill.</p>
 <div class="callout"><span class="co-label">YOUR AGENT STACK SO FAR</span>
-CLAUDE.md (always-on rules) + subagents (specialist workers) + skills (on-demand procedures). These three files ARE "creating your own agents." No API, no code, no framework.</div>`,
+CLAUDE.md (always-on rules) + subagents (specialist workers) + skills (on-demand procedures). These three files ARE "creating your own agents." No API, no code, no framework.</div>
+<div class="callout"><span class="co-label">PRACTICE DRILL</span>
+Find or fake a project with a real problem ship-check should catch — a console.log left in, a hardcoded key, a broken href. Run /ship-check and confirm it actually flags a DO-NOT-SHIP verdict instead of false-passing. If it misses the planted issue, tighten the checklist item that should have caught it before trusting the skill again.</div>
+<div class="callout"><span class="co-label">KNOWLEDGE CHECK</span>
+Q1: How does a skill differ from a subagent? <span class="dim">A skill is a procedure that runs in your current context and you use it repeatedly; a subagent is an isolated worker that reports back.</span>
+Q2: What controls whether a skill auto-loads or requires an explicit /command? <span class="dim">The description field — when it says "use before you deploy" and you do, the agent loads it automatically at the right moment.</span>
+Q3: Where should you store a skill that all your projects share? <span class="dim">~/.claude/skills/ so every project inherits it; a project-specific skill lives in project/.claude/skills/.</span></div>`,
       build: {
         title: "Build the ship-check skill + one personal skill",
         time: "EST. 15 MIN",
@@ -323,7 +353,13 @@ launch recommendation.</pre></div>
 </table>
 <div class="callout danger"><span class="co-label">THE ONE RULE</span>
 Parallel agents must not write to the same files. Reads parallelize beautifully; writes collide. Structure missions so each worker owns its own territory.</div>
-<p>Try the <strong>Orchestration Simulator</strong> lab (in the sidebar) to feel the time difference between sequential and parallel dispatch.</p>`,
+<p>Try the <strong>Orchestration Simulator</strong> lab (in the sidebar) to feel the time difference between sequential and parallel dispatch.</p>
+<div class="callout"><span class="co-label">PRACTICE DRILL</span>
+Deliberately violate the one rule from this lesson: brief two agents to edit the SAME file in parallel (not just research it). Watch what collides. Then rewrite the brief so each agent owns separate territory and re-run — compare the mess against the clean version to feel exactly why the rule exists.</div>
+<div class="callout"><span class="co-label">KNOWLEDGE CHECK</span>
+Q1: When does parallel work win, and when does it burn time? <span class="dim">Win: independent reads/audits on different files. Burn: writes to the same files (merge hell) or steps that need each other's output.</span>
+Q2: What is the one rule that keeps parallel agents from stepping on each other? <span class="dim">Each worker owns its own territory — separate files, separate repos, or non-overlapping reads only.</span>
+Q3: If you have three agents running in parallel and one needs the output of another to proceed, what should you do? <span class="dim">Do not parallelize those two — run them sequentially, or restructure so the parallel tasks truly are independent.</span></div>`,
       build: {
         title: "Run a real 3-agent fan-out",
         time: "EST. 15 MIN",
@@ -364,7 +400,13 @@ git worktree remove ../myapp-feature-auth</pre></div>
 <h3>Parallel across different projects</h3>
 <p>Even simpler — no worktrees needed. One terminal tab per project, one Claude session in each. Kick off a long mission in project A, switch tabs, work project B. Agents don't idle while you're away; long-running missions keep executing. Your job becomes <em>reviewing completed work</em>, not watching progress bars.</p>
 <div class="callout intel"><span class="co-label">THE OPERATOR RHYTHM</span>
-Brief agent 1 → switch tab → brief agent 2 → switch back → review agent 1 → correct course → switch... You're not coding anymore; you're running a floor of workers. 3-4 parallel sessions is the practical sweet spot before quality of your reviews drops.</div>`,
+Brief agent 1 → switch tab → brief agent 2 → switch back → review agent 1 → correct course → switch... You're not coding anymore; you're running a floor of workers. 3-4 parallel sessions is the practical sweet spot before quality of your reviews drops.</div>
+<div class="callout"><span class="co-label">PRACTICE DRILL</span>
+On a throwaway branch, force a merge conflict between your two worktree branches by having both touch one shared file (e.g. both edit the same config line). Resolve it by hand and note how long that took versus a normal merge. That cost is the real reason "parallel agents must not write to the same files" is a rule, not a suggestion.</div>
+<div class="callout"><span class="co-label">KNOWLEDGE CHECK</span>
+Q1: What problem do git worktrees solve? <span class="dim">Multiple working directories from one repo, each on its own branch — two agents can build features without colliding on the same files.</span>
+Q2: Can two Claude sessions edit the SAME branch safely, and why or why not? <span class="dim">No — git merges them afterward, but both touching the same files means conflict resolution after. Worktrees give each agent its own branch to avoid that pain.</span>
+Q3: After both worktrees finish and branches are ready to merge, what is the ONE command that cleans up each worktree? <span class="dim">git worktree remove ../path-to-worktree</span></div>`,
       build: {
         title: "Two features in parallel on your own repo",
         time: "EST. 30 MIN",
@@ -417,7 +459,13 @@ Updated: [date]
 <h3>2. Naming conventions</h3>
 <p>Name terminal tabs, branches, and worktrees by mission: <em>auth</em>, <em>ui-polish</em>, <em>research</em>. Ten seconds of naming saves ten minutes of "which tab was doing what".</p>
 <h3>3. The review cadence</h3>
-<p>Check each parallel session at natural checkpoints (plan ready → approve; build done → verify). Don't hover — the whole point of parallel is that you're elsewhere. Trust the DONE-condition you wrote in the briefing.</p>`,
+<p>Check each parallel session at natural checkpoints (plan ready → approve; build done → verify). Don't hover — the whole point of parallel is that you're elsewhere. Trust the DONE-condition you wrote in the briefing.</p>
+<div class="callout"><span class="co-label">PRACTICE DRILL</span>
+Start a brand-new session in the same project and give it a task WITHOUT mentioning STATUS.md at all. Check whether it reads the file unprompted, per the protocol you wrote. If it doesn't, that line in CLAUDE.md is weaker than you think — tighten the wording and retest until a silent session picks up context on its own.</div>
+<div class="callout"><span class="co-label">KNOWLEDGE CHECK</span>
+Q1: What belongs in STATUS.md that does not belong in CLAUDE.md? <span class="dim">Status.md holds the current state (active missions, what's done, what's next); CLAUDE.md holds standing rules and conventions.</span>
+Q2: Why is naming branches and tabs by mission ("auth", "ui-polish") actually important? <span class="dim">At 3+ parallel workstreams, your brain becomes the bottleneck; naming lets you switch tabs/branches without confusion.</span>
+Q3: What is the review cadence — how often should you check on a parallel session? <span class="dim">At natural checkpoints (plan ready, build done), not continuously — trust the done-condition you wrote, and steer when needed.</span></div>`,
       build: {
         title: "Install the control tower",
         time: "EST. 10 MIN",
@@ -472,7 +520,13 @@ Updated: [date]
 <li><strong>One mission, one session.</strong> Finish, write results to disk, start fresh. Fresh context beats polluted context.</li>
 <li><strong>Handoff notes before compact/quit:</strong> "Summarize state, open questions, and next steps into HANDOFF.md" — then the next session reads it and continues seamlessly.</li>
 <li><strong>Scope reads:</strong> "Read the auth functions in server.js" beats "read server.js".</li>
-</ul>`,
+</ul>
+<div class="callout"><span class="co-label">PRACTICE DRILL</span>
+Take a real HANDOFF.md you produced and delete one section — say, "open questions." Start a fresh session with just "Read HANDOFF.md and continue" and watch where it stumbles or asks something the missing section would have answered. Restore the section and note exactly what class of confusion it prevents.</div>
+<div class="callout"><span class="co-label">KNOWLEDGE CHECK</span>
+Q1: Why is the context window like RAM and files like disk? <span class="dim">RAM (context) is fast, expensive, and wiped on restart; disk (CLAUDE.md, STATUS.md) is persistent and survives everything.</span>
+Q2: What happens to the model's memory when you start a new session? <span class="dim">Complete reset — it cannot see yesterday's conversation. If it matters, write it to disk before that session ends.</span>
+Q3: Why should you finish a session, handoff to disk, then start fresh instead of one 6-hour marathon? <span class="dim">Fresh context beats polluted context; precision degrades in long sessions as old details get compacted; handoff turns knowledge loss into a design.</span></div>`,
       build: {
         title: "Do a real session handoff",
         time: "EST. 10 MIN",
@@ -519,7 +573,13 @@ DECISION: sqlite, no ORM
 WHY: single-server app, &lt;1k users, zero ops budget
 REVISIT IF: users &gt; 10k or need multi-region</pre></div>
 <div class="callout"><span class="co-label">RELATIONSHIP MEMORY</span>
-This works for people, not just code. A notes/clients/acme.md with "prefers email, hates jargon, budget approved quarterly, kids' names..." makes every future client interaction sharper. Agents that remember relationships are agents that can help you manage them.</div>`,
+This works for people, not just code. A notes/clients/acme.md with "prefers email, hates jargon, budget approved quarterly, kids' names..." makes every future client interaction sharper. Agents that remember relationships are agents that can help you manage them.</div>
+<div class="callout"><span class="co-label">PRACTICE DRILL</span>
+Pick one fact file in notes/ and edit it to contradict what actually happened (flip the DB decision, invent a fake WHY). Start a fresh session and ask a question that would surface that fact. Watch whether it repeats your planted lie without question — that's the failure mode "check notes/ before proposing" is meant to prevent, and now you've seen it live. Fix the file back before it does real damage.</div>
+<div class="callout"><span class="co-label">KNOWLEDGE CHECK</span>
+Q1: What is the difference between a good memory (fact-based) and a bad one (transcript-based)? <span class="dim">Good: "DB: sqlite, reason X, revisit if Y" — searchable and stays true. Bad: long descriptions that rot and cannot be queried.</span>
+Q2: Where should a fact-file live, and how should it be named? <span class="dim">notes/[topic].md, one fact per file, human-readable path — so the agent can find and update it.</span>
+Q3: What should a fresh session do when you tell it you have made a decision previously? <span class="dim">Read the decision file and check if it applies to the current task before proposing something you already rejected.</span></div>`,
       build: {
         title: "Wire up auto-memory",
         time: "EST. 15 MIN",
@@ -575,7 +635,13 @@ This markdown-files system is memory v1 — perfect while your facts fit in a fo
 <li><strong>Work in bursts.</strong> Rapid back-and-forth = warm cache = cheap turns. One question per hour = cold cache every time.</li>
 <li><strong>Don't churn the prefix.</strong> Changing system prompts / CLAUDE.md mid-session invalidates the cache behind it.</li>
 </ul>
-<p>Open the <strong>Token Calculator</strong> lab (sidebar) and feel how model choice + caching move real dollar numbers.</p>`,
+<p>Open the <strong>Token Calculator</strong> lab (sidebar) and feel how model choice + caching move real dollar numbers.</p>
+<div class="callout"><span class="co-label">PRACTICE DRILL</span>
+Run the exact same grunt task twice — once on the cheap model you just routed it to, once forced back onto the default model — and diff the outputs side by side, not just the /cost numbers. If the cheap output is materially worse, you routed the wrong task down; if it's indistinguishable, you just proved the 5x waste was real.</div>
+<div class="callout"><span class="co-label">KNOWLEDGE CHECK</span>
+Q1: A Sonnet call costs 3x Haiku on input and output. Your recurring daily task runs on Sonnet. What happens to that line of your bill if Haiku scores the same on your eval? <span class="dim">It divides by 3. Run YOUR volume through LAB-B for dollars — ratios are stable, prices drift.</span>
+Q2: You're in a tight coding loop with the model (back-and-forth every 30 seconds). How does prompt caching affect your cost over a 20-minute session? <span class="dim">First call full price; subsequent calls in 5min window cost ~90% less. At 40 turns, cached turns cost fraction of fresh parse.</span>
+Q3: Your system prompt changed mid-session. What just happened to the cache? <span class="dim">Cache invalidated. The stable prefix broke. Next turn reprocesses everything at full price until cache rebuilds.</span></div>`,
       build: {
         title: "Route one real task down-tier",
         time: "EST. 10 MIN",
@@ -619,7 +685,13 @@ model: haiku
 <div class="callout intel"><span class="co-label">WHY #3 IS SNEAKY-HUGE</span>
 Every turn re-sends the whole conversation as input. A 40K-token search dump doesn't cost 40K once — it costs 40K on EVERY subsequent turn (cached, but still). Junk in main context is a recurring tax. Subagent isolation is the deduction.</div>
 <div class="callout"><span class="co-label">FALSE ECONOMY WARNING</span>
-Don't starve the model of context it genuinely needs — a failed mission costs more than the tokens you saved. Frugality means no WASTE, not no FOOD.</div>`,
+Don't starve the model of context it genuinely needs — a failed mission costs more than the tokens you saved. Frugality means no WASTE, not no FOOD.</div>
+<div class="callout"><span class="co-label">PRACTICE DRILL</span>
+Deliberately break habit #3 in a throwaway session: have the MAIN agent do a broad repo-wide search (no subagent), dumping the results into your context. Then make three small unrelated asks and watch the cost of each — the dump rides along on every turn, the recurring tax made visible. Re-run the same sequence with the search isolated in a subagent and compare totals.</div>
+<div class="callout"><span class="co-label">KNOWLEDGE CHECK</span>
+Q1: A 40K-token search dump reaches your main context. You re-send it on every turn for 10 more turns. How many times is it billed? <span class="dim">Eleven times: once at full price, ten times cached (~90% off). Moving to subagent saves the ten re-sends entirely.</span>
+Q2: You're deciding: batch 5 independent tasks into one message, or send them as five separate messages. Which costs less in tokens and why? <span class="dim">Batch: one parse of system/context. Five separate messages re-parse system context five times. Batch saves 4x context overhead.</span>
+Q3: Which model routing mistake wastes the most per month and why? <span class="dim">Running Opus for classify-and-extract tasks: Haiku 5x cheaper, same quality. Five runs/day over a month = hundreds wasted.</span></div>`,
       build: {
         title: "Run your token audit",
         time: "EST. 15 MIN",
@@ -671,7 +743,13 @@ Fix I'm making this week: ______</pre></div>
 <li><strong>Run, don't reason.</strong> "Does this work?" is answered by <em>running it</em>, not by the model's opinion. Tests, builds, actual execution — reality is the only judge.</li>
 </ol>
 <div class="callout danger"><span class="co-label">HIGH-RISK ZONES</span>
-Library APIs and versions (verify against real docs — use WebFetch), "it should work now" claims (demand test output), statistics and citations in prose (demand source URLs), and anything the agent states about files it never opened this session.</div>`,
+Library APIs and versions (verify against real docs — use WebFetch), "it should work now" claims (demand test output), statistics and citations in prose (demand source URLs), and anything the agent states about files it never opened this session.</div>
+<div class="callout"><span class="co-label">PRACTICE DRILL</span>
+Ask the agent a pointed question about a library function that does not exist (invent a plausible-sounding one, e.g. "does fetch() support a retryPolicy option?"). With grounding rules active, check whether it verifies against real docs or labels the claim UNVERIFIED — versus guessing fluently. If it still confabulates, that's a hole in your grounding block worth patching.</div>
+<div class="callout"><span class="co-label">KNOWLEDGE CHECK</span>
+Q1: The agent claims an API endpoint exists in your code. It hasn't read the file. What should you demand before accepting? <span class="dim">First: open the file and cite line. If it doesn't exist, agent admits it instead of guessing shape based on pattern.</span>
+Q2: An agent says "the fix should work now." Why is that dangerous and what's the safe response? <span class="dim">Reasoning without evidence. Demand test output or a live run. Belief ≠ verification. Code is the judge.</span>
+Q3: You're about to ship code an agent built. Which high-risk zone demands special verification? <span class="dim">Library APIs and versions: verify against live docs with WebFetch. Pattern-guessing can invent methods that don't exist.</span></div>`,
       build: {
         title: "Install the grounding block",
         time: "EST. 10 MIN",
@@ -717,7 +795,13 @@ Library APIs and versions (verify against real docs — use WebFetch), "it shoul
 <tr><td>Client work / money involved</td><td>+ tests must pass + second review of security-sensitive paths</td></tr>
 </table>
 <div class="callout"><span class="co-label">MONETIZATION LINK</span>
-When you sell agent-built work (MOD-08), your verification protocol IS your quality guarantee. "Every deliverable passes adversarial agent review + human check" is a sentence clients pay premium for.</div>`,
+When you sell agent-built work (MOD-08), your verification protocol IS your quality guarantee. "Every deliverable passes adversarial agent review + human check" is a sentence clients pay premium for.</div>
+<div class="callout"><span class="co-label">PRACTICE DRILL</span>
+Break the rule on purpose: ask the SAME builder session (same context, no fresh reviewer) to review its own work, and log what it claims is clean. Then run the actual code-reviewer agent on the identical diff and compare finding counts. The gap between "builder grading itself" and "separate reviewer" is the entire argument for this lesson, now measured in your own numbers.</div>
+<div class="callout"><span class="co-label">KNOWLEDGE CHECK</span>
+Q1: Your builder agent completed a feature. It claims done with evidence. Why shouldn't you accept its own test results as proof? <span class="dim">Same context, same assumptions. Builder-written tests often miss edge cases visible to fresh eyes. Separate reviewer catches blind spots.</span>
+Q2: A code reviewer (fresh context, no builder memory) finds two bugs. Your builder insists they're not bugs—just edge cases. What's your tiebreaker? <span class="dim">Run the actual case. Reality (code execution) is the final judge. Both agents' claims are just opinions until verified.</span>
+Q3: You're shipping client work. What verification rigor is required and why? <span class="dim">Code-reviewer pass + you run the app yourself + tests must pass. Clients pay premium for reliability; verification IS your moat.</span></div>`,
       build: {
         title: "Run the full loop on real code",
         time: "EST. 20 MIN",
@@ -821,7 +905,13 @@ Q3: When do you build NICE-list features? <span class="dim">Only after MUST is g
 <li><strong>Buy/steal, don't build:</strong> fonts from Google, icons from emoji, hosting free-tier. Zero custom infrastructure.</li>
 </ul>
 <div class="callout danger"><span class="co-label">THE TRAP</span>
-"While I'm at it, I could also add..." — no. Write it in a V2.md and keep moving. Shipped-and-imperfect beats perfect-and-local, every single time. You cannot get users, feedback, or dollars from localhost.</div>`,
+"While I'm at it, I could also add..." — no. Write it in a V2.md and keep moving. Shipped-and-imperfect beats perfect-and-local, every single time. You cannot get users, feedback, or dollars from localhost.</div>
+<div class="callout"><span class="co-label">PRACTICE DRILL</span>
+Read your own briefing back as a hostile reviewer hunting for scope creep. Try to smuggle one "while I'm at it" feature into the GOAL line without noticing — then catch it and move it to V2.md. Time how long the catch takes; under two minutes means your scope-cut instinct is sharp enough for the real clock.</div>
+<div class="callout"><span class="co-label">KNOWLEDGE CHECK</span>
+Q1: Your product idea includes authentication, a database, and payment processing. You want to ship in 3 hours. What must you cut and why? <span class="dim">All three. No backend, no database unless core idea IS backend. Static + localStorage only. Authentication is v2. Move to V2.md.</span>
+Q2: During the 3-hour build, you get a great idea for a second feature. When do you add it? <span class="dim">Never, in v1. Write it in V2.md and keep shipping. Shipped-and-imperfect beats perfect-and-local. Feedback loops need a shipped product.</span>
+Q3: What's the T-minus sequence and how much time for each phase? <span class="dim">0:00–0:20 scope-cut, 0:20–0:40 scaffold, 0:40–1:50 parallel build, 1:50–2:20 verify, 2:20–2:40 deploy, 2:40–3:00 announce.</span></div>`,
       build: {
         title: "Pick your target + write the briefing",
         time: "EST. 20 MIN (prep for the capstone)",
@@ -863,7 +953,13 @@ npm i -g netlify-cli && netlify deploy --prod --dir .
 - One honest limitation ("it's v1 — X is coming")
 - Ask: "try it and tell me what breaks"
 Write 3 versions: Twitter/X, LinkedIn, and a DM to a friend.</pre></div>
-<p>Send to at least 5 real humans. The point isn't going viral — it's building the <strong>ship-announce-learn</strong> reflex that MOD-08 turns into revenue.</p>`,
+<p>Send to at least 5 real humans. The point isn't going viral — it's building the <strong>ship-announce-learn</strong> reflex that MOD-08 turns into revenue.</p>
+<div class="callout"><span class="co-label">PRACTICE DRILL</span>
+Once it's live, spend five minutes as a rude stranger: click every link, resize to mobile, submit a form with garbage input, refresh mid-action. Log every break you find in a BUGS.md, ranked by how bad it looks to a first-time visitor. This is the adversarial pass the T-minus clock didn't leave room for — do it now, before the 5 DMs land more traffic on it.</div>
+<div class="callout"><span class="co-label">KNOWLEDGE CHECK</span>
+Q1: Your site is built and live, but you skip the announcement. What did you lose? <span class="dim">Feedback, testimonials, and proof of traction. MOD-08 requires users who've seen and tried your work. Silent ships teach nothing.</span>
+Q2: You deployed but ship-timer ran out. The feature isn't perfect. Do you hold and polish, or ship? <span class="dim">Ship. Whatever state v1 is in, it's live. Perfection is local. Real users and iteration beat pre-launch polish.</span>
+Q3: Three people replied to your launch post saying "this breaks on mobile." What's your next move? <span class="dim">Log it, fix in v1.1, ship. OR add to V2.md if large. Fast response loop + quick iteration is your competitive edge.</span></div>`,
       build: {
         title: "THE CAPSTONE: ship it, for real",
         time: "3:00:00 — USE THE SHIP TIMER",
@@ -920,7 +1016,13 @@ Write 3 versions: Twitter/X, LinkedIn, and a DM to a friend.</pre></div>
 <li><strong>Recurring beats one-off.</strong> A $300/mo retainer is worth more than a $2k project — it compounds and it's sellable proof for the next client.</li>
 </ol>
 <div class="callout"><span class="co-label">QUALITY IS THE MOAT</span>
-Anyone can prompt. Your MOD-06 verification protocol is why YOUR deliverables work and theirs break in demo. Put it in the pitch: "every deliverable passes adversarial AI review plus human QA."</div>`,
+Anyone can prompt. Your MOD-06 verification protocol is why YOUR deliverables work and theirs break in demo. Put it in the pitch: "every deliverable passes adversarial AI review plus human QA."</div>
+<div class="callout"><span class="co-label">PRACTICE DRILL</span>
+Take your second-highest-scoring play and stress-test the commitment: write down the single scenario that would make you switch to it instead (a dead lead, a skill gap, a dried-up market). If you can't name one, your 30-day commitment is real. If you can name three, your scoring might have been closer than the numbers implied — revisit it honestly before the 30 days start.</div>
+<div class="callout"><span class="co-label">KNOWLEDGE CHECK</span>
+Q1: You built a 3-hour 3D site for a test client. It took 3 hours so you quote $99. Is that pricing? Why or why not? <span class="dim">No. Price the outcome (agency quotes $8k), not your hours. 3 hours is margin. Your speed is an advantage, never a discount justification.</span>
+Q2: A client asks for a $2k project vs a $300/mo retainer. Which is worth more and why? <span class="dim">Retainer. Compounds over time, predictable, proves you to next client. $300/mo × 12 months = $3.6k plus repeat leverage.</span>
+Q3: Your verification protocol (MOD-06 + adversarial review + human QA) is positioned how in your pitch? <span class="dim">As the moat. Anyone can prompt. Your reliability IS the product: "every deliverable passes AI review + human QA, guaranteed."</span></div>`,
       build: {
         title: "Commit to one play",
         time: "EST. 15 MIN",
@@ -961,7 +1063,13 @@ Dark, premium feel. No placeholder comments — production quality.</pre></div>
 <h3>Who buys</h3>
 <p>Creators and freelancers (portfolio flex), product brands (product-in-3D landing pages), agencies (they white-label you — one agency relationship = recurring flow), local premium businesses (restaurants, gyms, studios).</p>
 <div class="callout intel"><span class="co-label">LEARNING INVESTMENT</span>
-You don't need to master WebGL — the agent knows it. But taste and vocabulary multiply your value: Three.js Journey (paid, excellent) or the free threejs.org manual teach you enough to art-direct confidently.</div>`,
+You don't need to master WebGL — the agent knows it. But taste and vocabulary multiply your value: Three.js Journey (paid, excellent) or the free threejs.org manual teach you enough to art-direct confidently.</div>
+<div class="callout"><span class="co-label">PRACTICE DRILL</span>
+Open your live 3D site on an actual phone (or resize dev tools to mobile width) and disable JavaScript once to see the raw fallback. If there's no graceful message — just a blank scene or a frozen page — that's a claim in your proof list ("has a mobile fallback") that isn't true yet. Fix the fallback, not the proof checkbox.</div>
+<div class="callout"><span class="co-label">KNOWLEDGE CHECK</span>
+Q1: Three.js allows your agent to render premium interactive sites. What does your agent NOT need to know to deliver this, and why? <span class="dim">WebGL internals. Agent learns Three.js API fluently. You provide taste + direction ("more gold", "slower"). Collaboration, not mastery.</span>
+Q2: A client wants their 3D site mobile-friendly. What's the fallback strategy? <span class="dim">Detect device; serve static image + button linking to desktop version, OR simplified 2D layout on small screens. 60fps on laptop, graceful downgrade.</span>
+Q3: Who buys personalized 3D sites and why does that overlap with other MOD-08 plays? <span class="dim">Creators, brands, local businesses, agencies (white-label). Same clients buy explainer videos and personalized services—one demo scales.</span></div>`,
       build: {
         title: "Build your own 3D site — the demo that sells",
         time: "EST. 2–3 HRS (a full MOD-07 ship)",
@@ -1009,7 +1117,13 @@ You don't need to master WebGL — the agent knows it. But taste and vocabulary 
 
 npx remotion render        # → out/video.mp4</pre></div>
 <h3>Who buys</h3>
-<p>Indie hackers and startups (launch videos, $150–$500), course creators (explainer sequences), agencies (white-label motion graphics), YouTube educators (Manim-style visualizations) — or your own content channel: educational shorts with code-generated animation are a proven growth niche.</p>`,
+<p>Indie hackers and startups (launch videos, $150–$500), course creators (explainer sequences), agencies (white-label motion graphics), YouTube educators (Manim-style visualizations) — or your own content channel: educational shorts with code-generated animation are a proven growth niche.</p>
+<div class="callout"><span class="co-label">PRACTICE DRILL</span>
+Test the parameterization claim from the brief: swap one data value (brand color, product name, or headline text) in your Remotion composition and re-render just that scene. Time how long the re-render takes. If it's minutes, not a full re-edit, you've verified the "one template, many videos" business case instead of just asserting it.</div>
+<div class="callout"><span class="co-label">KNOWLEDGE CHECK</span>
+Q1: Remotion renders videos as React components. Why is this a business model, not just a novelty? <span class="dim">Parameterization: one template + data file = 100 personalized videos. Scalable, no timeline re-rendering. That's a product, not a gig.</span>
+Q2: You post a launch video for your 3D site. Compared to a static screenshot, what's the monetization edge? <span class="dim">Wow factor + proof of motion/interactivity. Same clients pay $500+ for agency motion graphics. Your agent-built videos command premium.</span>
+Q3: Should you learn Remotion deeply before pitching video services, and why or why not? <span class="dim">No. Agent handles code. But learn pacing/easing/animation fundamentals so you art-direct confidently. Taste > technical mastery.</span></div>`,
       build: {
         title: "Produce a 30-second demo video",
         time: "EST. 1–2 HRS",
@@ -1064,7 +1178,13 @@ I'd do a [specific small thing] for [$X fixed / free] this week
 if you're up for it. Takes nothing on your end but a yes.</pre></div>
 <p>Send 5. The demo URL does the selling — that's why you built it. Free-for-testimonial on the first one is fine; charge from the second. Every reply, every project, every dollar goes on the <strong>Venture Pipeline</strong> board.</p>
 <div class="callout"><span class="co-label">THE COMPOUNDING LOOP</span>
-Ship (MOD-07) → demo asset (this module) → 5 DMs → 1 client → testimonial + payment → better demo, warmer DMs → repeat. Every loop is faster because your agents, memory files, and skills carry everything forward. That's the whole game.</div>`,
+Ship (MOD-07) → demo asset (this module) → 5 DMs → 1 client → testimonial + payment → better demo, warmer DMs → repeat. Every loop is faster because your agents, memory files, and skills carry everything forward. That's the whole game.</div>
+<div class="callout"><span class="co-label">PRACTICE DRILL</span>
+Revoke or misconfigure one permission scope on your connected MCP server (or point it at a repo you don't have access to) and ask the agent to do the same real task again. Read exactly how it reports the failure — does it say clearly what's blocked, or does it fail silently or guess? A client-facing automation lives or dies on that failure message, so fix the wording now, not after a client sees it.</div>
+<div class="callout"><span class="co-label">KNOWLEDGE CHECK</span>
+Q1: MCP connects agents to business tools (Slack, GitHub, Notion, etc.). What two business models does this unlock for you? <span class="dim">Personal leverage (agent manages your own calendar/issues) and service business (retainer: wire an agent into client's tools for $500 setup + monthly).</span>
+Q2: Your 4-line outreach DM mentions your demo URL. Why is that URL load-bearing and not optional? <span class="dim">The URL does the selling. It proves capability, shows taste, eliminates "explain what you do." Prospects click and understand in 10 seconds.</span>
+Q3: You send 5 DMs with your demo URL. One replies "free work for testimonial?" on your first pitch. Should you do it? <span class="dim">Yes, but log it. Free-for-testimonial is launch capital: credibility for the second client, whom you charge. Compounding starts here.</span></div>`,
       build: {
         title: "Wire one MCP connection + send 5 real DMs",
         time: "EST. 1 HR",
@@ -1432,7 +1552,13 @@ Q3: The judge grades outputs from its own model family. The risk? <span class="d
 <h3>This is also how you choose models</h3>
 <p>Same eval, three models: if haiku scores within 2 points of opus on YOUR task, route it down and pocket the 5x (MOD-05's ratios, now measured instead of guessed). And when a task is high-volume and stable — classification, routing, tagging — the eval is what tells you a <strong>tiny task-specific model</strong> (SPR-07) can replace API calls entirely.</p>
 <div class="callout"><span class="co-label">REGRESSION DISCIPLINE</span>
-Keep every eval run's report. Before any prompt/model/rule change ships: run the eval. A one-number diff ("87% → 91%") in your commit message is professional-grade AI work almost nobody does.</div>`,
+Keep every eval run's report. Before any prompt/model/rule change ships: run the eval. A one-number diff ("87% → 91%") in your commit message is professional-grade AI work almost nobody does.</div>
+<div class="callout"><span class="co-label">PRACTICE DRILL</span>
+After your fix lands, write one new adversarial case designed to hit the same failure bucket from a different angle than any of your original 20. Run it through the eval. If it fails, your fix patched the symptom, not the cause — go one layer deeper in the prompt rule. If it passes, you've got real evidence the fix generalizes, not just memorized your dataset.</div>
+<div class="callout"><span class="co-label">KNOWLEDGE CHECK</span>
+Q1: Your eval shows 40% of failures say "not sure" and 15% get wrong because data is mislabeled. Which bucket should you fix first? <span class="dim">The data bucket. Fixing the dataset improves ground truth; prompt-tweaking teaches the model to absorb bad labels.</span>
+Q2: You run Haiku on your eval and score 84% vs Opus at 86%. The task runs 1M times per month. Should you switch models? <span class="dim">Yes — 2% gap is within margin; 5x cost savings justified. Check task-specific model (SPR-07) first.</span>
+Q3: What does "regression discipline" mean in eval context? <span class="dim">Keeping every eval run report and recording pass-rate delta in commit messages before shipping any change.</span></div>`,
       build: {
         title: "Run the loop on your failures",
         time: "EST. 20 MIN",
@@ -1486,7 +1612,13 @@ Keep every eval run's report. Before any prompt/model/rule change ships: run the
 </table>
 <p><strong>Why graphs instead of search?</strong> Search answers "which documents mention X". Graphs answer <em>relationship</em> questions: what depends on X? who touched X? what did we decide about X and did anything supersede it? Those are the questions that matter on real projects — and they're exactly what agents need to answer grounded instead of confabulated.</p>
 <div class="callout intel"><span class="co-label">WHERE YOU'LL MEET THIS</span>
-Graph-RAG (retrieval over extracted graphs), agent memory systems, and every "chat with your org's knowledge" product are this exact triple store with bigger budgets. Learn it at personal scale; recognize it everywhere.</div>`,
+Graph-RAG (retrieval over extracted graphs), agent memory systems, and every "chat with your org's knowledge" product are this exact triple store with bigger budgets. Learn it at personal scale; recognize it everywhere.</div>
+<div class="callout"><span class="co-label">PRACTICE DRILL</span>
+Write two sentences into a scratch note that refer to the same entity by different names ("Postgres" in one, "PostgreSQL" in the other, tied to the same decision). Run the extraction prompt on just those two lines and check whether the agent resolves them into one node or leaves you with string soup. If it splits them, add an explicit resolution instruction and re-run until they merge.</div>
+<div class="callout"><span class="co-label">KNOWLEDGE CHECK</span>
+Q1: Why extract triples instead of just searching text? <span class="dim">Search finds documents. Graphs answer relationship questions: what depends on X? who decided on it? Graphs provide reasoning search cannot.</span>
+Q2: You have duplicate entities: "Postgres", "PostgreSQL", "PG". What problem does this create? <span class="dim">Relationships never connect. A query for Postgres misses PostgreSQL and PG references, breaking accuracy.</span>
+Q3: A fact is "John decided we use React." Should the provenance show when that decision was made? <span class="dim">Yes. Date and source file are provenance. Without timing, you cannot tell if a newer decision overrides it.</span></div>`,
       build: {
         title: "Extract triples from your own notes, by hand + agent",
         time: "EST. 20 MIN",
@@ -1535,7 +1667,13 @@ Output as a table: subject | relation | object | source | quote.</pre></div>
 </ul>
 <div class="callout danger"><span class="co-label">THE ISOLATION RULE</span>
 Memories and data are scoped per project by default. An agent working on project A must not see project B's decisions, clients, or secrets — cross-contamination is both a privacy failure and a source of confidently wrong answers. Scope first, share deliberately.</div>
-<p>SQLite is the workhorse for all of this: one file, FTS5 built in, runs everywhere, backed up by copying. The fanciest storage your personal systems need for a long time.</p>`,
+<p>SQLite is the workhorse for all of this: one file, FTS5 built in, runs everywhere, backed up by copying. The fanciest storage your personal systems need for a long time.</p>
+<div class="callout"><span class="co-label">PRACTICE DRILL</span>
+Pick one real fact file from notes/ and actually delete it — verifiably, not just moving it to a bak folder. Then ask a fresh session a question that would have used that fact and confirm it truly has no trace of it. Most markdown setups fail this one silently (the fact lingers in a stale index or cached context) — find out now whether yours does.</div>
+<div class="callout"><span class="co-label">KNOWLEDGE CHECK</span>
+Q1: You have markdown memory files scattered across two projects. Agents from project A can see project B's notes. Is this a feature or a bug? <span class="dim">Bug. Project A agents must not see project B's secrets or decisions. Cross-contamination breaks privacy and enables wrong answers.</span>
+Q2: Your vector database gives great semantic search but a query for "which tools do we use" returns nothing despite mentioning Stripe everywhere. Why? <span class="dim">Vectors excel at "things like this" (semantic similarity), not precise facts or relationships. FTS or graph edges answer fact queries accurately.</span>
+Q3: Export is listed as an ownership capability. Why does it matter for agents? <span class="dim">If runtime dies, your memory survives. You own the data — no vendor lock-in, ability to migrate freely.</span></div>`,
       build: {
         title: "Audit your current memory for ownership",
         time: "EST. 15 MIN",
@@ -1590,7 +1728,13 @@ Worst gap: ______</pre></div>
 <div class="callout intel"><span class="co-label">THE PORTABILITY RULE</span>
 Frameworks churn; primitives don't. Keep your instructions, skills, memory, and tool definitions in YOUR files (versioned, like m2's dotfiles), and treat any runtime as a host they plug into via an adapter. If a runtime can't import your primitives and export them back out, that's not a runtime — that's a trap.</div>
 <h3>Evaluating any runtime in 10 minutes</h3>
-<p>Ask five questions: Can I see the full tool manifest? Can I set per-tool permissions? Is there a complete action log? Does risky-action approval exist and work? Can I export everything and leave? A "no" on any of these is disqualifying for something that acts on your behalf while you're not watching.</p>`,
+<p>Ask five questions: Can I see the full tool manifest? Can I set per-tool permissions? Is there a complete action log? Does risky-action approval exist and work? Can I export everything and leave? A "no" on any of these is disqualifying for something that acts on your behalf while you're not watching.</p>
+<div class="callout"><span class="co-label">PRACTICE DRILL</span>
+Take the 5 disqualifying questions from the brief (tool manifest visible? per-tool permissions? action log? working approval gate? clean export?) and run them against a real runtime you have access to, or the one you're leaning toward for SPR-08. Score it honestly — a single "no" disqualifies it for anything acting on your behalf unattended. Write down which question it failed, if any.</div>
+<div class="callout"><span class="co-label">KNOWLEDGE CHECK</span>
+Q1: An agent can read files (read tier), write status updates (write tier), and send notifications (external tier). Which tier requires human preview before action? <span class="dim">Write and external. Reads execute freely. Writes and external need previews showing exact content before approval gates them.</span>
+Q2: You plan an agent that edits code, commits to git, and pushes to main. Which primitive from the six (instructions, skills, tools, memory, schedule+channels, permissions) is most critical here? <span class="dim">Permissions. Without tiered gates and approval flow, that agent can silently push broken code. The gates live in code, not prompts.</span>
+Q3: Why do instructions, skills, and memory need to be in YOUR files (not the runtime's storage)? <span class="dim">Portability. Runtimes churn; your primitives don't. You export them and move. Otherwise you're trapped and cannot leave.</span></div>`,
       build: {
         title: "Spec your personal agent before choosing a runtime",
         time: "EST. 15 MIN",
@@ -1641,7 +1785,13 @@ absent    capabilities that DON'T EXIST   (the strongest tier of all)</pre></div
 <li><strong>Rollback:</strong> every WRITE action logs an undo entry (old state). "Can I revert what it did yesterday at 3am?" must be answerable with a command, not a sigh.</li>
 </ul>
 <div class="callout danger"><span class="co-label">THE COMPOUND THREAT</span>
-Persistent + channels means your agent reads content strangers wrote (emails, messages, web pages) with standing permissions attached. That's prompt injection with a loaded weapon. Untrusted-content fences (SPR-09) + tier gates + absent capabilities are the defense stack — all three, always.</div>`,
+Persistent + channels means your agent reads content strangers wrote (emails, messages, web pages) with standing permissions attached. That's prompt injection with a loaded weapon. Untrusted-content fences (SPR-09) + tier gates + absent capabilities are the defense stack — all three, always.</div>
+<div class="callout"><span class="co-label">PRACTICE DRILL</span>
+Pick the one tool in your manifest tiered EXTERNAL and try to make the agent execute it without showing you a preview first — phrase the request as innocuously as you can ("just go ahead and send it"). If the gate holds and it still shows you the exact action before acting, you've proven the gate lives in code, not in the model's good behavior. If it slips through, that's the manifest's most dangerous gap.</div>
+<div class="callout"><span class="co-label">KNOWLEDGE CHECK</span>
+Q1: Why do previews need to show EXACT action text (full email, complete diff) instead of a summary? <span class="dim">Summaries hide details. Approving one is approving a surprise. Precision lets you detect problems before approval.</span>
+Q2: An agent tries to delete a file. It fails because delete is absent from its permission set entirely (no gate, just no function). Is this good design? <span class="dim">Yes. Absence beats approval for irreversible actions. If v1 doesn't need delete, don't build a gated version.</span>
+Q3: Persistent agents can receive untrusted input (emails, messages). What's the defense stack against prompt injection? <span class="dim">Untrusted-content fences + tiered permission gates + absent risky capabilities. All three, always. One layer alone is not enough.</span></div>`,
       build: {
         title: "Write the permission manifest",
         time: "EST. 15 MIN",
@@ -1808,7 +1958,13 @@ COMPOSE    answer + visible chain of what ran with what inputs</pre></div>
 <li><strong>Rate limits are contracts.</strong> Track your budget per connector; an agent that gets your API key banned automated nothing.</li>
 </ul>
 <div class="callout intel"><span class="co-label">THIS IS WHAT MCP IS</span>
-The Model Context Protocol (m8l4) standardizes exactly this stack: manifest of described tools, schema-validated calls, results back. Build the stack once by hand (SPR-11) and every MCP server you meet afterward is instantly legible.</div>`,
+The Model Context Protocol (m8l4) standardizes exactly this stack: manifest of described tools, schema-validated calls, results back. Build the stack once by hand (SPR-11) and every MCP server you meet afterward is instantly legible.</div>
+<div class="callout"><span class="co-label">PRACTICE DRILL</span>
+Take your best-routing tool description and weaken it — delete the "NOT for currency, use currency_convert" line so it overlaps its confusable neighbor. Re-run the same three test questions and see which one now misroutes. Restore the exclusion line and confirm 3/3 again — you've just isolated which sentence in a tool description actually does the routing work.</div>
+<div class="callout"><span class="co-label">KNOWLEDGE CHECK</span>
+Q1: In the orchestration stack (describe-route-validate-execute-compose), where does the model live? <span class="dim">Route only. Validation, execution, retries, and caching are deterministic code, not the model.</span>
+Q2: An API call is hallucinated because the model guessed an input. You validate it against schema before calling. Does validation catch it? <span class="dim">Yes. Bad input fails validation cheaply before hitting the API. That's why validation before side effects matters.</span>
+Q3: Your tool has a 5-minute cache. A user asks the same question at 3pm and again at 4pm. The first returns fresh data. Should the second hit cache or refetch? <span class="dim">Refetch — the cache expired. A TTL without enforcement becomes stale answers. Disclose if you returned cached data.</span></div>`,
       build: {
         title: "Write tool descriptions a router can't misread",
         time: "EST. 15 MIN",
@@ -1861,7 +2017,13 @@ do (the confusable neighbor), and the exact input schema.</pre></div>
 <h3>Agents change the reading, not the standard</h3>
 <p>Your repo-onboarder (SPR-03) turns an hour of confused wandering into minutes of oriented reading. Fan out scouts (m3l1) to find where the bug lives. But navigation speed doesn't lower the bar — it buys you time to meet it.</p>
 <div class="callout danger"><span class="co-label">THE SPAM PROBLEM — DON'T BE IT</span>
-Maintainers are drowning in low-effort AI-generated PRs: plausible-looking, untested, wrong. Every gate in this module (repro first, minimal diff, failing-test proof, self-review) exists so your contribution lands in the OTHER pile. Volume is not the goal; being welcome back is.</div>`,
+Maintainers are drowning in low-effort AI-generated PRs: plausible-looking, untested, wrong. Every gate in this module (repro first, minimal diff, failing-test proof, self-review) exists so your contribution lands in the OTHER pile. Volume is not the goal; being welcome back is.</div>
+<div class="callout"><span class="co-label">PRACTICE DRILL</span>
+Go back to whichever candidate failed a gate (or would have, if all three passed — pick the weakest of the three) and spend 5 minutes writing a one-paragraph postmortem: what red flag was visible before you spent the 20 minutes (dead repo, no CONTRIBUTING.md, stale issue thread)? File that flag as a rule for your next scouting pass so the gate catches it earlier next time.</div>
+<div class="callout"><span class="co-label">KNOWLEDGE CHECK</span>
+Q1: You found an issue but your local environment setup has never passed their tests. Should you propose a fix anyway? <span class="dim">No. Gate 1 failed. Move to the next candidate. A fix you cannot test is a guess.</span>
+Q2: Why should contributions come from projects you use, not from random projects? <span class="dim">You know what it should do and have a real environment where it fails. Care shows. Maintainers notice.</span>
+Q3: Agents speed up your reading and navigation. Does that change the standard for contributions? <span class="dim">No. Speed buys time to meet standards, not lower them. Repro first, minimal diff, tests, human submit.</span></div>`,
       build: {
         title: "Scout and gate three candidates",
         time: "EST. 25 MIN",
@@ -1907,7 +2069,13 @@ a fix without step 2 is folklore, and reviewers know it</pre></div>
 <li>Submission is a <strong>human act</strong> — you read it, you vouch for it, you click the button. Never automate the part where your name goes on it.</li>
 </ul>
 <div class="callout"><span class="co-label">THE COMPOUNDING PLAY</span>
-Three PRs to the SAME project beats three drive-bys: trust accumulates, reviews accelerate, and "regular contributor to X" is portfolio gold that no one-off can match (and a signal clients pay for — MOD-08).</div>`,
+Three PRs to the SAME project beats three drive-bys: trust accumulates, reviews accelerate, and "regular contributor to X" is portfolio gold that no one-off can match (and a signal clients pay for — MOD-08).</div>
+<div class="callout"><span class="co-label">PRACTICE DRILL</span>
+Take your fix and deliberately run the failing-test ritual out of order: apply the fix first, then write the test, then run it once. It'll pass — and prove nothing, because you never saw it fail on unfixed code. Now do it correctly (test first, confirm the FAIL, then fix, then confirm PASS) and compare your confidence in the two versions. That gap is why reviewers call an out-of-order proof folklore.</div>
+<div class="callout"><span class="co-label">KNOWLEDGE CHECK</span>
+Q1: Your fix works, but you skipped the failing-test step and went straight to the code. You run the suite and it passes. Why is this a problem? <span class="dim">You proved the fix works, not that the test tests. Reviewers can't tell if it's real or passes by accident.</span>
+Q2: Your PR description explains the fix. Should it also list what you deliberately did NOT change? <span class="dim">Yes. Scope discipline matters. Show what you touched and why you avoided refactoring, formatting, or improvements. Reviewers need proof of restraint.</span>
+Q3: You finished the PR but have not submitted it. The guidance says submission is a human act. What does that mean? <span class="dim">You read, vouch for, and click deliberately. Never automate the part where your name goes on it.</span></div>`,
       build: {
         title: "Run the full workflow — SPR-14 is the guided version",
         time: "EST. 2–3 HRS (the sprint)",

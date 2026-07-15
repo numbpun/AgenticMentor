@@ -56,7 +56,7 @@ Run the exact same grunt task twice — once on the cheap model you just routed 
 ### m5l2
 BUILD-DOES: fills out a 5-habit token audit and writes the biggest leak's fix into CLAUDE.md.
 <div class="callout"><span class="co-label">PRACTICE DRILL</span>
-Deliberately break habit #2: mid-session, edit your system prompt or CLAUDE.md, then send one more message and check whether the cache warmed status resets to a full-price re-process. You're triggering the "churn the prefix" failure on purpose to see the exact dollar cost of the mistake your audit is supposed to prevent.</div>
+Deliberately break habit #3 in a throwaway session: have the MAIN agent do a broad repo-wide search (no subagent), dumping the results into your context. Then make three small unrelated asks and watch the cost of each — the dump rides along on every turn, the recurring tax made visible. Re-run the same sequence with the search isolated in a subagent and compare totals.</div>
 
 ### m6l1
 BUILD-DOES: adds grounding rules to global CLAUDE.md and confirms the agent cites or admits uncertainty.

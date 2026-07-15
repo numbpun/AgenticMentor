@@ -15,9 +15,12 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` landed (committed) · no
     dollar math, m2l1 Q1 wording). PRACTICE DRILLs REJECTED wholesale — systemic duplication
     of each lesson's BUILD exercise (m3l2/m4l1/m5l2/m7l1/m7l2/m8l4/most of B3 near-verbatim).
     Redo escalated to Sonnet (drill design needs judgment) → docs/phase3-drafts/b-drills-redo.md.
-  - [ ] B1 range m1–m4 drafted / reviewed / merged
-  - [ ] B2 range m5–m8 drafted / reviewed / merged
-  - [ ] B3 range m10–m14 drafted / reviewed / merged
+  - [x] Sonnet drill redo reviewed: distinct angles confirmed, 1 factual fix (m5l2 habit
+    numbering), 3 lesson-reference spot-checks passed. Merged via scripted splice
+    (scratchpad merge-b.js: locate lesson brief's closing backtick — safe because content
+    bans backticks — insert drill+check). All 28 lessons merged in one atomic pass
+    (plan said one commit per range; the script made that moot — single commit instead).
+  - [x] Browser sweep: all 34 legacy lessons render drill + check, zero console errors.
 - [ ] **H. New modules** — spec: docs/specs/h-new-modules.md
   - [ ] m25 Spec-Driven Development (Stage 1)
   - [ ] m26 Frameworks (optional, Stage 4)
