@@ -157,3 +157,13 @@ MARK AS VERIFIED, writes `sprintId:verified` into `am_sprint_v1` — distinct fr
 self-attested `:shipped`. Readiness math unchanged (verified is a quality layer, not a second
 meter). Renderer tolerates absent fields (D16 rule). Content lands per-sprint via reviewed
 drafts (spec G).
+
+## D24 — New modules m25 (Stage 1) and m26 (Stage 4, optional) in mod-methods.js (2026-07-14)
+m25 Spec-Driven Development teaches the platform's own build method (spec → build →
+evaluate) and sits in Stage 1 so golden-path learners meet it before their second sprint;
+its payoff is D23's evaluate step. m26 Frameworks (LangChain/LangGraph/LlamaIndex) is an
+optional Stage-4 branch that maps framework vocabulary 1:1 onto m9's hand-rolled loop and
+SPR-19's hand-rolled RAG — extending the from-scratch ethos, not replacing it. All
+framework URLs live-verified 2026-07-14 (both vendors moved doc domains mid-2026 —
+recorded in registry warnings). Stage 3 placement for m25 was rejected: too late for the
+golden path's second sprint.

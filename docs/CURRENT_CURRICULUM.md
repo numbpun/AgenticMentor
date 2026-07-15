@@ -1,6 +1,6 @@
-# CURRENT CURRICULUM — canonical path (post Phase 2 reconstruction, 2026-07-11)
+# CURRENT CURRICULUM — canonical path (post Phase 3, 2026-07-14)
 
-One route, ten stages, 24 modules / 61 lessons. Order is defined by `STAGES` in `data.js`
+One route, ten stages, 26 modules / 65 lessons. Order is defined by `STAGES` in `data.js`
 and rendered everywhere (nav, home, prev/next). Module codes are **stable labels, not
 sequence numbers** (kept so in-prose references like "MOD-09" stay valid). Migration
 rationale: `docs/module-migration-map.md`. Every lesson: BRIEF → BUILD → PROOF → RESOURCES;
@@ -10,10 +10,10 @@ callouts, and troubleshooting tables; local-AI lessons carry hardware-pathway ta
 | Stage | Modules (order) | Notes |
 |---|---|---|
 | 0 Orientation & First Ship | m7 (rewritten: +m7l0 orientation) | Prereqs: none. First ship = SPR-01 |
-| 1 Design & Ship Apps with AI | m15, m16 | NEW: Claude Code design workflow; v0/Lovable/Bolt |
+| 1 Design & Ship Apps with AI | m15, m25, m16 | m25 (Phase 3): spec-driven development — the platform's own method, taught |
 | 2 Local Models & Ollama | m17, m18 | NEW: fundamentals + selection/APIs/hybrid; hardware pathways |
 | 3 Agent Foundations & Loop Engineering | m1, m2, m6, m9, m5, m10, m3(OPT) | Original agent content, canonical order |
-| 4 Data, Memory & Knowledge Graphs | m4, m11 | v1→v2 bridge text added both sides |
+| 4 Data, Memory & Knowledge Graphs | m4, m11, m26(OPT) | m26 (Phase 3): LangChain/LangGraph/LlamaIndex mapped onto m9 + SPR-19 primitives |
 | 5 Persistent Agents | m19, m12, m20, m21 | NEW m19 concepts, m20 Hermes, m21 OpenClaw+comparison; m12 hands off to them |
 | 6 VPS & Remote Infrastructure | m22 | NEW: VPS, SSH/Tailscale, systemd/Caddy/secrets |
 | 7 Voice Systems | m23, m24 | NEW: pipeline/STT/TTS+consent; real-time & CS |
@@ -33,8 +33,9 @@ Prereqs remain advisory — no hard gating (deliberate).
   received bridge/hand-off edits; the rest byte-identical apart from metadata. They predate
   the KNOWLEDGE CHECK convention — PROOF checklists serve that role (recorded gap, not
   hidden).
-- Known remaining gaps: OAuth still described not walked through (m13); LLM-as-judge worked
-  example (m10); cost-cap worked example (m9).
+- Phase 3 closed the recorded gaps: m13l1 now carries the step-by-step OAuth walkthrough,
+  m10l1 a worked LLM-as-judge example, m9l2 a worked cost-cap loop. Every legacy lesson
+  (m1–m14) now carries PRACTICE DRILL + KNOWLEDGE CHECK (item B, reviewed drafts).
 
 ## Overlaps (resolved by ordering + bridges, none deleted)
 

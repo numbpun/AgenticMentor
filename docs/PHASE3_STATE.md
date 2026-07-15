@@ -21,9 +21,11 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` landed (committed) · no
     bans backticks — insert drill+check). All 28 lessons merged in one atomic pass
     (plan said one commit per range; the script made that moot — single commit instead).
   - [x] Browser sweep: all 34 legacy lessons render drill + check, zero console errors.
-- [ ] **H. New modules** — spec: docs/specs/h-new-modules.md
-  - [ ] m25 Spec-Driven Development (Stage 1)
-  - [ ] m26 Frameworks (optional, Stage 4)
+- [x] **H. New modules** — mod-methods.js live; STAGES wired (m25→s1, m26→s4 OPT); script
+  tag added; ?v=9. Sonnet draft reviewed: 2 defects found+fixed (duplicate optional flag,
+  unclosed callout div); 10 URLs WebFetch-verified by agent (both framework vendors moved
+  doc domains — captured as registry warnings). 26 modules / 65 lessons / 124 registry
+  entries. Browser-verified all 4 lessons, zero console errors. D24 recorded.
 - [x] **D. Golden path** — GOLDEN_PATH in data.js; home strip, sprint chips, golden next-step nav. Browser-verified.
 - [x] **E. Progressive build + #/portfolio** — compound fields on all 5 golden follow-ups; portfolio (empty/partial/full states verified in browser).
 - [x] **F. Two-tier certificate #/certificate** — tier logic computed from data; SVG render + name input + download wired; earned + unearned states verified; honesty copy on page AND badge. D21–D23 recorded.
