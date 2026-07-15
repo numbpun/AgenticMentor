@@ -1,0 +1,42 @@
+# PHASE 3 STATE — progress log (update at every checkpoint)
+
+Branch: `claude/pensive-albattani-56a877` (based on `1793447`, the committed Phase 2 canonical).
+Legend: `[ ]` not started · `[~]` in progress · `[x]` landed (committed) · notes inline.
+
+## Work items
+
+- [x] **0. Scaffolding** — PHASE3_PLAN.md, PHASE3_STATE.md, PHASE3_HANDOFF.md created.
+- [ ] **A1. m13 OAuth walkthrough** — spec: docs/specs/a-content-gaps.md
+- [ ] **A2. m10 LLM-as-judge worked example** — same spec file
+- [ ] **A3. m9 cost-cap worked example** — same spec file
+- [ ] **B. Legacy drills m1–m14** — spec: docs/specs/b-legacy-drills.md
+  - [ ] B1 range m1–m4 drafted / reviewed / merged
+  - [ ] B2 range m5–m8 drafted / reviewed / merged
+  - [ ] B3 range m10–m14 drafted / reviewed / merged
+- [ ] **H. New modules** — spec: docs/specs/h-new-modules.md
+  - [ ] m25 Spec-Driven Development (Stage 1)
+  - [ ] m26 Frameworks (optional, Stage 4)
+- [ ] **D. Golden path** — spec: docs/specs/d-golden-path.md
+- [ ] **E. Progressive build + #/portfolio** — spec: docs/specs/e-progressive-portfolio.md
+- [ ] **F. Two-tier certificate #/certificate** — spec: docs/specs/f-certificate.md
+- [ ] **G. Sprint specs + evaluate step (29 sprints)** — spec: docs/specs/g-evaluate.md
+  - [ ] G1 SPR-01..14 (sprints.js) drafted / reviewed / merged
+  - [ ] G2 SPR-15..19 (mod-design, mod-local) drafted / reviewed / merged
+  - [ ] G3 SPR-20..29 (mod-persistent, mod-infra, mod-voice) drafted / reviewed / merged
+  - [ ] renderSprint: spec + evaluate sections + MARK AS VERIFIED control
+- [ ] **C. Starter monorepo** — spec: docs/specs/c-starters.md
+  - [ ] 5 skeletons built (spr-02, spr-05, spr-19, spr-26, spr-29)
+  - [ ] happy paths executed by orchestrator (record per-starter result here)
+  - [ ] published to github.com/numbpun/agentic-mentor-starters
+  - [ ] linked from 5 sprint starter sections; D20 recorded
+- [ ] **I. Videos** — spec: docs/specs/i-videos.md
+  - [ ] known IDs verified · [ ] fresh search (LangChain/LangGraph/spec-driven) · [ ] embedded + registry
+- [ ] **Final QA** — node --check all · route sweep clean · 375px clean · ?v bumped (current: 6)
+- [ ] **Docs current** — CURRENT_CURRICULUM · CURRENT_PROJECTS · DECISIONS (D20–D24) · KNOWN_ISSUES · RESOURCE_REGISTRY_STATUS
+- [ ] **PR opened to main**
+
+## Commit log
+
+| # | Hash | What |
+|---|---|---|
+| 1 | (pending) | Scaffolding docs |
