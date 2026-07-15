@@ -324,6 +324,9 @@ SPRINTS.push(
   timeTotal: "2.5 HRS",
   mock: false,
   prereqs: ["m17"],
+  compound: `
+<div class="callout"><span class="co-label">GOLDEN PATH · YOUR LAST ARTIFACT</span>
+Bring your own corpus: point this utility's first real run at the copy, README, and notes from your SPR-01 tool and SPR-15 page. Summarizing documents YOU wrote is the fastest way to judge output quality — you know what a good summary of your own work looks like. Fresh start works too; the test-data files carry you.</div>`,
   meta: { difficulty: "INTERMEDIATE", cost: "FREE", stack: "LOCAL", os: "MAC/WIN/LINUX", hw: "8GB+ RAM (1–3B path included)" },
   time: [
     ["0:00–0:10", "UNDERSTAND", "Pick document type + extraction schema. Choose model from your HARDWARE.md."],
@@ -519,6 +522,9 @@ DONE WHEN: 3 sample tasks route to 3 different models.</pre></div>`,
   timeTotal: "2.5 HRS",
   mock: false,
   prereqs: ["m4", "m18"],
+  compound: `
+<div class="callout"><span class="co-label">GOLDEN PATH · YOUR LAST ARTIFACT</span>
+Index the documents your SPR-17 utility has been summarizing — same corpus, next capability: from "compress one file" to "answer across all of them, with citations." Steal your own code too: the config-driven Ollama client from SPR-17's core.js is exactly the client this build needs. Starting fresh? Any folder of your notes works.</div>`,
   meta: { difficulty: "INTERMEDIATE", cost: "FREE", stack: "LOCAL", os: "MAC/WIN/LINUX", hw: "8GB+ RAM" },
   time: [
     ["0:00–0:10", "UNDERSTAND", "Pick the corpus (your real notes folder). Embedding model pulled."],

@@ -119,6 +119,9 @@ vercel --prod                      # redeploy with the env var</pre></div>
   timeTotal: "2.5–3 HRS",
   mock: false,
   prereqs: ["m1", "m6", "m9"],
+  compound: `
+<div class="callout"><span class="co-label">GOLDEN PATH · YOUR LAST ARTIFACT</span>
+The sprint uses a tiny controlled repo — build it there first. Then, as the victory lap, point the finished loop at your SPR-17 utility with one real task ("add a --json flag, with a test"). Watching YOUR loop repair YOUR tool under budget discipline is the moment this stops being a demo. No SPR-17? The controlled repo is the sprint; skip the lap.</div>`,
   meta: { difficulty: "INTERMEDIATE", cost: "API COSTS", stack: "CLOUD", os: "MAC/WIN/LINUX", hw: "ANY" },
   time: [
     ["0:00–0:10", "UNDERSTAND", "The loop diagram + why completion conditions and iteration caps matter."],

@@ -132,3 +132,28 @@ on top:
 - **labs.js pricing prose** — the dead `docs/en/pricing` path mentioned in LAB-B text now points
   at `docs/en/about-claude/pricing` (Phase 2 had fixed the data.js links but not this prose).
 Cache-busting bumped to `?v=6`. The blissful-bohr worktree is now superseded by this branch.
+
+## D21 — The Golden Path: one canonical beginner arc + progressive builds (Phase 3, 2026-07-14)
+`GOLDEN_PATH` in data.js names six sprints (SPR-01 → 15 → 17 → 02 → 19 → 20) as the spine:
+first ship → AI design → local models → loop engineering → RAG → persistent agent. Surfaced as
+a home strip, sprint-page/index chips, and next-step navigation. Emphasis, not removal — all
+other sprints stay; ordering elsewhere remains STAGES-driven. Golden sprints 2–6 carry an
+optional `compound` field ("BUILD ON YOUR LAST ARTIFACT") so artifacts chain (Anthropic
+Academy pattern); compounding is optional by design — every sprint still stands alone.
+`#/portfolio` assembles shipped artifacts from localStorage into a showcase.
+
+## D22 — Two-tier certificate, honestly self-attested (Phase 3, 2026-07-14)
+`#/certificate`: FUNDAMENTALS = all golden-path sprints shipped; FULL BUILDER = + any
+ADVANCED-difficulty sprint (computed from meta, never hardcoded). In-page SVG badge +
+download; learner name in `am_cert_name_v1` (the one new localStorage key; reset clears it).
+The badge and page state on their face: self-attested, no server, no identity check, no
+cryptographic proof — the portfolio is the credential. Rejected: any UI implying verification
+we cannot provide.
+
+## D23 — Verified vs shipped: per-sprint spec + evaluate step (Phase 3, 2026-07-14)
+Every sprint gains `spec` (numbered pass/fail criteria) and `evaluate` ("EVALUATE WHAT YOU
+SHIPPED" — checks that walk the spec) per the LangChain Academy pattern. A second control,
+MARK AS VERIFIED, writes `sprintId:verified` into `am_sprint_v1` — distinct from the
+self-attested `:shipped`. Readiness math unchanged (verified is a quality layer, not a second
+meter). Renderer tolerates absent fields (D16 rule). Content lands per-sprint via reviewed
+drafts (spec G).

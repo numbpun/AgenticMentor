@@ -446,6 +446,9 @@ SPRINTS.push(
   timeTotal: "2 HRS",
   mock: false,
   prereqs: ["m20"],
+  compound: `
+<div class="callout"><span class="co-label">GOLDEN PATH · YOUR LAST ARTIFACT</span>
+Your custom skill has an obvious candidate: wrap SPR-19's doc-search so the agent can consult YOUR indexed notes on demand — a persistent agent that cites your own knowledge base is the whole arc of this path in one artifact. Read-only, like every first integration (m13's ladder). No SPR-19? Any folder-gathering skill fits the sprint.</div>`,
   meta: { difficulty: "INTERMEDIATE", cost: "API COSTS (or local model)", stack: "HYBRID", os: "MAC/WIN/LINUX", hw: "ANY" },
   time: [
     ["0:00–0:15", "UNDERSTAND", "Re-skim m20l2. Decide provider (API key or local). Pick the ONE real recurring task your skill will own."],

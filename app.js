@@ -36,6 +36,15 @@
   MODULES.forEach(m => { if (!stageOfMod[m.id]) ORDERED_MODULES.push(m); });
   SPRINTS.forEach(s => { if (!stageOfSprint[s.id]) ORDERED_SPRINTS.push(s); });
 
+  /* ---------- golden path + verification (Phase 3: D21/D22/D23) ---------- */
+  const GOLDEN = (typeof GOLDEN_PATH !== "undefined")
+    ? GOLDEN_PATH.filter(id => SPRINTS.some(s => s.id === id)) : [];
+  const CERT_NAME_KEY = "am_cert_name_v1";
+  function goldenStep(id) { return GOLDEN.indexOf(id) + 1; } /* 0 = not on the path */
+  function sprintVerified(s) { return sprintChecks.has(s.id + ":verified"); }
+  function goldenShipped() { return GOLDEN.filter(id => sprintChecks.has(id + ":shipped")).length; }
+  function goldenVerified() { return GOLDEN.filter(id => sprintChecks.has(id + ":verified")).length; }
+
   const allLessons = ORDERED_MODULES.flatMap(m => m.lessons.map(l => ({ mod: m, lesson: l })));
   const totalLessons = allLessons.length;
   function sprintShipped(s) { return sprintChecks.has(s.id + ":shipped"); }
@@ -95,6 +104,10 @@
       <span class="mod-check ${shippedCount() === SPRINTS.length ? "" : "empty"}">${shippedCount()}/${SPRINTS.length}</span></a>`;
     html += `<a href="#/resources" class="nav-mod ${r.page === "resources" ? "active" : ""}">
       <span class="mod-code">INTEL</span><span>Resource Registry</span></a>`;
+    html += `<a href="#/portfolio" class="nav-mod ${r.page === "portfolio" ? "active" : ""}">
+      <span class="mod-code">PORT</span><span>Shipped Portfolio</span></a>`;
+    html += `<a href="#/certificate" class="nav-mod ${r.page === "certificate" ? "active" : ""}">
+      <span class="mod-code">CERT</span><span>Certificates</span></a>`;
     html += `<div class="nav-section-label">OPS TOOLS</div>`;
     html += LABS.filter(l => !l.retired).map(l => {
       const active = r.page === "lab" && r.labId === l.id;
@@ -130,6 +143,8 @@
     if (parts[0] === "sprint" && parts[1]) return { page: "sprint", sprintId: parts[1] };
     if (parts[0] === "sprints") return { page: "sprints" };
     if (parts[0] === "resources") return { page: "resources" };
+    if (parts[0] === "portfolio") return { page: "portfolio" };
+    if (parts[0] === "certificate") return { page: "certificate" };
     return { page: "home" };
   }
 
@@ -145,6 +160,8 @@
     else if (r.page === "sprint") renderSprint(r.sprintId);
     else if (r.page === "sprints") renderSprintsIndex();
     else if (r.page === "resources") renderResources();
+    else if (r.page === "portfolio") renderPortfolio();
+    else if (r.page === "certificate") renderCertificate();
     renderNav(); renderProgress();
     document.getElementById("rail").classList.remove("open");
     enhanceCodeBlocks();
@@ -195,6 +212,26 @@
           <div class="hero-stat"><div class="num">$0→$1</div><div class="lbl">THE ONLY KPI</div></div>
         </div>
       </div>
+      ${GOLDEN.length ? (() => {
+        const gShipped = goldenShipped();
+        const firstOpen = GOLDEN.findIndex(id => !sprintChecks.has(id + ":shipped"));
+        return `
+      <div class="section-head fade-in"><h2>The Golden Path</h2><div class="rule"></div><span class="tag">START HERE · ${GOLDEN.length} SPRINTS</span></div>
+      <div class="golden-strip fade-in">
+        ${GOLDEN.map((id, i) => {
+          const s = SPRINTS.find(x => x.id === id);
+          const shipped = sprintChecks.has(id + ":shipped");
+          const isNext = i === firstOpen;
+          return `<a class="gp-step ${shipped ? "done" : ""} ${isNext ? "next" : ""}" href="#/sprint/${s.id}">
+            <span class="gp-num">${i + 1}</span>
+            <span class="gp-code">${s.code}${sprintVerified(s) ? " ✔" : ""}</span>
+            <h4>${s.title}</h4>
+            <span class="gp-state">${shipped ? "◉ SHIPPED" : (isNext ? "▶ NEXT UP" : "○ AHEAD")}</span>
+          </a>`;
+        }).join("")}
+      </div>
+      <p class="gp-line fade-in"><b>${gShipped} of ${GOLDEN.length} shipped.</b> The spine of the program: six sprints, in order, from first ship to a persistent agent. Each one builds on the last (look for BUILD ON YOUR LAST ARTIFACT). Everything else on the map extends from here — <a href="#/certificate">finish all six for the FUNDAMENTALS certificate</a>.</p>`;
+      })() : ""}
       <div class="section-head fade-in"><h2>The Learning Path</h2><div class="rule"></div><span class="tag">ONE ROUTE · OPTIONAL BRANCHES</span></div>
       ${stages.map(st => {
         const mods = st.modules.map(id => MODULES.find(x => x.id === id)).filter(Boolean);
@@ -231,8 +268,8 @@
         if (!sp.length) return "";
         return `<div class="section-head fade-in"><h2>Stage ${st.num} — ${st.name}</h2><div class="rule"></div></div>
         <div class="mod-grid fade-in">
-          ${sp.map(s => `<a class="mod-card sprint" href="#/sprint/${s.id}">
-            <div class="code"><span>${s.code}${s.mock ? ` <span class="opt-flag">MOCK</span>` : ""}</span><span class="${sprintShipped(s) ? "spr-shipped" : ""}">${sprintShipped(s) ? "◉ SHIPPED" : "⏱ " + s.timeTotal}</span></div>
+          ${sp.map(s => `<a class="mod-card sprint ${goldenStep(s.id) ? "golden" : ""}" href="#/sprint/${s.id}">
+            <div class="code"><span>${s.code}${s.mock ? ` <span class="opt-flag">MOCK</span>` : ""}${goldenStep(s.id) ? ` <span class="opt-flag gold">⭑ PATH ${goldenStep(s.id)}/${GOLDEN.length}</span>` : ""}</span><span class="${sprintShipped(s) ? "spr-shipped" : ""}">${sprintShipped(s) ? (sprintVerified(s) ? "◉ SHIPPED ✔" : "◉ SHIPPED") : "⏱ " + s.timeTotal}</span></div>
             <h3>${s.title}</h3><p>${s.desc}</p>
             ${s.meta ? `<p class="card-meta">${[s.meta.difficulty, s.meta.stack, s.meta.cost].filter(Boolean).join(" · ")}</p>` : ""}
           </a>`).join("")}
@@ -291,6 +328,118 @@
   }
 
   function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+
+  /* ---------- portfolio (Phase 3, spec E) ---------- */
+  function renderPortfolio() {
+    const shipped = ORDERED_SPRINTS.filter(sprintShipped);
+    const verified = shipped.filter(sprintVerified);
+    viewport.innerHTML = `
+      <div class="crumb"><a href="#/">HOME</a> / PORTFOLIO</div>
+      <div class="mod-head fade-in">
+        <h1>Shipped Portfolio</h1>
+        <p class="mod-obj"><b>THE RECEIPTS:</b> everything you've shipped through this program, assembled from your own completion log. ${shipped.length} shipped · ${verified.length} spec-verified. SHIPPED is your word; ✔ VERIFIED means the spec checks ran green.</p>
+      </div>
+      ${shipped.length ? `
+      <div class="mod-grid fade-in">
+        ${shipped.map(s => {
+          const gsn = goldenStep(s.id);
+          return `<a class="mod-card sprint ${gsn ? "golden" : ""}" href="#/sprint/${s.id}">
+            <div class="code"><span>${s.code}${gsn ? ` <span class="opt-flag gold">⭑ PATH ${gsn}/${GOLDEN.length}</span>` : ""}</span>
+              <span class="spr-shipped">${sprintVerified(s) ? "◉ SHIPPED ✔ VERIFIED" : "◉ SHIPPED"}</span></div>
+            <h3>${s.title}</h3><p>${s.ships}</p>
+            <p class="card-meta">PATTERN BANKED: ${s.pattern}</p>
+          </a>`;
+        }).join("")}
+      </div>
+      <p class="gp-line fade-in">Show this page in interviews and pitches the honest way: open the artifacts, not the checkmarks. ${verified.length < shipped.length ? "Sprints without ✔ have unrun spec checks — EVALUATE WHAT YOU SHIPPED is waiting." : "Everything verified. Clean sheet."}</p>` : `
+      <div class="fade-in">
+        <div class="callout"><span class="co-label">EMPTY HANGAR</span>
+        Nothing shipped yet — which is a state that survives exactly one sprint. <a href="#/sprint/${GOLDEN[0] || "ai-tool"}">SPR-01 takes about 2.5 hours</a> and ends with a working tool. Start there; this page fills itself.</div>
+      </div>`}`;
+  }
+
+  /* ---------- certificate (Phase 3, spec F: two tiers, self-attested) ---------- */
+  function certCapstones() { return SPRINTS.filter(s => s.meta && s.meta.difficulty === "ADVANCED"); }
+  function certSVG(tier, name, dateStr, verifiedAll) {
+    const amber = "#ffb000", bg = "#0a0906", ink = "#e8ddc0", dim = "#9a8e6a", line = "#4a3f1e", green = "#4ade80";
+    const tierLabel = tier === "full" ? "FULL BUILDER" : "FUNDAMENTALS";
+    const scope = tier === "full" ? "GOLDEN PATH (6 SPRINTS) + ADVANCED CAPSTONE" : "THE GOLDEN PATH — 6 SHIPPED SPRINTS";
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="760" height="480" viewBox="0 0 760 480">
+      <rect width="760" height="480" fill="${bg}"/>
+      <rect x="14" y="14" width="732" height="452" fill="none" stroke="${line}" stroke-width="2"/>
+      <rect x="22" y="22" width="716" height="436" fill="none" stroke="${amber}" stroke-width="1" opacity="0.55"/>
+      <text x="380" y="72" text-anchor="middle" fill="${dim}" font-family="IBM Plex Mono, monospace" font-size="13" letter-spacing="4">AGENTIC MENTOR // OPERATOR TRAINING PROGRAM</text>
+      <text x="380" y="150" text-anchor="middle" fill="${amber}" font-family="Chakra Petch, sans-serif" font-size="44" font-weight="700" letter-spacing="6">${tierLabel}</text>
+      <text x="380" y="182" text-anchor="middle" fill="${dim}" font-family="IBM Plex Mono, monospace" font-size="12" letter-spacing="2">${scope}</text>
+      <text x="380" y="252" text-anchor="middle" fill="${ink}" font-family="Chakra Petch, sans-serif" font-size="30" letter-spacing="2">${esc(name || "UNNAMED OPERATOR")}</text>
+      <line x1="200" y1="272" x2="560" y2="272" stroke="${line}" stroke-width="1"/>
+      <text x="380" y="304" text-anchor="middle" fill="${dim}" font-family="IBM Plex Mono, monospace" font-size="12">completed the path and marked every sprint shipped · ${esc(dateStr)}</text>
+      ${verifiedAll ? `<text x="380" y="330" text-anchor="middle" fill="${green}" font-family="IBM Plex Mono, monospace" font-size="12" letter-spacing="2">✔ ALL SPEC CHECKS MARKED VERIFIED</text>` : ""}
+      <text x="380" y="410" text-anchor="middle" fill="${dim}" font-family="IBM Plex Mono, monospace" font-size="11" opacity="0.9">SELF-ATTESTED — based on the learner's own completion marks.</text>
+      <text x="380" y="428" text-anchor="middle" fill="${dim}" font-family="IBM Plex Mono, monospace" font-size="11" opacity="0.9">No server, no identity check, no cryptographic proof. The artifacts are the credential.</text>
+    </svg>`;
+  }
+  function renderCertificate() {
+    const caps = certCapstones();
+    const capsDone = caps.filter(sprintShipped);
+    const fund = GOLDEN.length > 0 && goldenShipped() === GOLDEN.length;
+    const full = fund && capsDone.length > 0;
+    const fundVerified = GOLDEN.length > 0 && goldenVerified() === GOLDEN.length;
+    const name = localStorage.getItem(CERT_NAME_KEY) || "";
+    const dateStr = new Date().toISOString().slice(0, 10);
+    const stepRow = (label, ok, href) => `<div class="proof-item ${ok ? "checked" : ""}" style="cursor:default">
+      <span class="box">${ok ? "✓" : ""}</span><span class="txt">${href ? `<a href="${href}">${label}</a>` : label}</span></div>`;
+    viewport.innerHTML = `
+      <div class="crumb"><a href="#/">HOME</a> / CERTIFICATES</div>
+      <div class="mod-head fade-in">
+        <h1>Certificates</h1>
+        <p class="mod-obj"><b>STRAIGHT TALK:</b> these are self-attested milestone artifacts computed from your own completion marks in this browser. No server, no identity check, no blockchain cosplay. Their value is the work behind them — the portfolio is the proof; this is the flag on the summit.</p>
+      </div>
+      <div class="section-head fade-in"><h2>Tier 1 — Fundamentals</h2><div class="rule"></div><span class="tag">${fund ? "EARNED" : "IN PROGRESS"}</span></div>
+      <div class="fade-in">
+        <p>Ship all ${GOLDEN.length} golden-path sprints.</p>
+        <ul class="proof-list">${GOLDEN.map(id => { const s = SPRINTS.find(x => x.id === id); return `<li>${stepRow(s.code + " — " + s.title, sprintChecks.has(id + ":shipped"), "#/sprint/" + s.id)}</li>`; }).join("")}</ul>
+      </div>
+      <div class="section-head fade-in"><h2>Tier 2 — Full Builder</h2><div class="rule"></div><span class="tag">${full ? "EARNED" : "IN PROGRESS"}</span></div>
+      <div class="fade-in">
+        <p>Fundamentals + ship any one ADVANCED capstone sprint:</p>
+        <ul class="proof-list">${caps.map(s => `<li>${stepRow(s.code + " — " + s.title, sprintShipped(s), "#/sprint/" + s.id)}</li>`).join("")}</ul>
+      </div>
+      ${(fund || full) ? `
+      <div class="section-head fade-in"><h2>Your certificate</h2><div class="rule"></div>${fundVerified ? `<span class="tag">✔ SPEC-VERIFIED PATH</span>` : ""}</div>
+      <div class="fade-in">
+        <div class="res-filters" style="margin-bottom:14px">
+          <input id="cert-name" type="text" placeholder="Name on the certificate…" value="${esc(name)}" maxlength="60">
+        </div>
+        <div id="cert-preview" class="cert-frame"></div>
+        <div class="lesson-nav" style="margin-top:16px">
+          <button class="btn btn-primary" id="cert-dl">▼ DOWNLOAD ${full ? "FULL BUILDER" : "FUNDAMENTALS"} (SVG)</button>
+          ${full ? `<button class="btn btn-ghost" id="cert-dl-fund">▼ ALSO: FUNDAMENTALS</button>` : ""}
+        </div>
+        <p class="dim" style="font-size:12px;margin-top:10px">The SVG opens in any browser and states its self-attested nature on its face. Pair it with your <a href="#/portfolio">portfolio</a> — the certificate says you finished; the artifacts say what that means.</p>
+      </div>` : `
+      <div class="callout fade-in"><span class="co-label">HOW TO EARN IT</span>
+      Finish the <a href="#/">golden path</a> for FUNDAMENTALS. Add one ADVANCED sprint for FULL BUILDER. The map above shows exactly what's left.</div>`}`;
+    if (fund || full) {
+      const preview = document.getElementById("cert-preview");
+      const nameInput = document.getElementById("cert-name");
+      const tier = full ? "full" : "fund";
+      const draw = () => { preview.innerHTML = certSVG(tier, nameInput.value.trim(), dateStr, fundVerified); };
+      nameInput.addEventListener("input", () => { localStorage.setItem(CERT_NAME_KEY, nameInput.value.trim()); draw(); });
+      const download = (t) => {
+        const svg = certSVG(t, (localStorage.getItem(CERT_NAME_KEY) || "").trim(), dateStr, fundVerified);
+        const blob = new Blob([svg], { type: "image/svg+xml" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "agentic-mentor-" + (t === "full" ? "full-builder" : "fundamentals") + ".svg";
+        a.click(); URL.revokeObjectURL(a.href);
+      };
+      document.getElementById("cert-dl").addEventListener("click", () => download(tier));
+      const fb = document.getElementById("cert-dl-fund");
+      if (fb) fb.addEventListener("click", () => download("fund"));
+      draw();
+    }
+  }
 
   function renderNotFound(kind, id) {
     viewport.innerHTML = `
@@ -444,6 +593,10 @@
     const st = stageOfSprint[s.id];
     const shipId = s.id + ":shipped";
     const isShipped = sprintChecks.has(shipId);
+    const verifyId = s.id + ":verified";
+    const isVerified = sprintChecks.has(verifyId);
+    const gs = goldenStep(s.id);
+    const goldenNext = gs && gs < GOLDEN.length ? SPRINTS.find(x => x.id === GOLDEN[gs]) : null;
     const prereqLinks = (s.prereqs || []).map(pid => {
       const m = MODULES.find(mm => mm.id === pid);
       return m ? `<a href="#/mod/${m.id}">${m.code}</a>` : "";
@@ -465,6 +618,8 @@
           <div class="sprint-meta">
             <span class="sm-item">⏱ ${s.timeTotal}</span>
             <span class="sm-item ${isShipped ? "shipped" : ""}">${isShipped ? "◉ SHIPPED" : "○ NOT SHIPPED"}</span>
+            ${(s.spec && s.spec.length) ? `<span class="sm-item ${isVerified ? "verified" : ""}">${isVerified ? "✔ SPEC-VERIFIED" : "○ NOT VERIFIED"}</span>` : ""}
+            ${gs ? `<span class="sm-item gp-chip">⭑ GOLDEN PATH · STEP ${gs} OF ${GOLDEN.length}</span>` : ""}
             ${metaChips(s)}
             ${prereqLinks ? `<span class="sm-item">PREREQS: ${prereqLinks}</span>` : ""}
           </div>
@@ -475,6 +630,10 @@
             <p><strong>Why it's useful:</strong> ${s.why}</p>
             <div class="callout intel"><span class="co-label">FINAL DEMONSTRATION</span>${s.demo}</div>
           </div>
+
+          ${s.compound ? `
+          <div class="phase-label brief">⬡ BUILD ON YOUR LAST ARTIFACT</div>
+          <div>${s.compound}</div>` : ""}
 
           <div class="phase-label brief">⏱ TIME BUDGET — ${s.timeTotal} TOTAL</div>
           <table class="tbl">
@@ -491,6 +650,13 @@
           </div>
           <div class="callout danger"><span class="co-label">SCOPE LAW</span>
           Build MUST to green tests before touching anything in NICE. "While I'm at it" is how 3-hour ships become 3-week stalls.</div>
+
+          ${(s.spec && s.spec.length) ? `
+          <div class="phase-label brief">◈ SPEC — what shipped must do</div>
+          <table class="tbl">
+            ${s.spec.map((line, i) => `<tr><td class="spec-id">S${i + 1}</td><td>${line}</td></tr>`).join("")}
+          </table>
+          <p class="dim" style="font-size:12px">Every line is a pass/fail check. You'll run them all in EVALUATE WHAT YOU SHIPPED — that run is what MARK AS VERIFIED attests.</p>` : ""}
 
           <div class="phase-label brief">◈ ARCHITECTURE — smallest that works</div>
           <div>${s.arch}</div>
@@ -513,12 +679,21 @@
           <div class="phase-label proof">⚠ TROUBLESHOOT — when it breaks</div>
           <div>${s.troubleshoot}</div>` : ""}
 
+          ${s.evaluate ? `
+          <div class="phase-label proof">◎ EVALUATE WHAT YOU SHIPPED — the spec is the judge</div>
+          <div>${s.evaluate}</div>` : ""}
+
           <div class="phase-label build">▸ SHIP IT</div>
           <div>${s.ship}</div>
           <div class="ship-bar">
             <span class="cb-text">${isShipped ? "Shipped. It exists, it works, someone can use it." : "All checkpoints green and the result is live/runnable? Log the ship."}</span>
             <button class="btn-shipped ${isShipped ? "is-done" : ""}" id="ship-btn">${isShipped ? "◉ SHIPPED — UNDO" : "▲ MARK AS SHIPPED"}</button>
           </div>
+          ${(s.spec && s.spec.length) ? `
+          <div class="ship-bar verify-bar">
+            <span class="cb-text">${isVerified ? "Spec-verified: every check above ran green. That's engineering, not vibes." : "SHIPPED is your word. VERIFIED means you ran every EVALUATE check against the spec and they passed."}</span>
+            <button class="btn-shipped ${isVerified ? "is-done" : ""}" id="verify-btn">${isVerified ? "✔ VERIFIED — UNDO" : "✔ MARK AS VERIFIED"}</button>
+          </div>` : ""}
 
           <div class="phase-label resources">⌕ UNDERSTAND WHAT YOU BUILT</div>
           <div>${s.understand}</div>
@@ -539,7 +714,9 @@
 
           <div class="lesson-nav">
             <a class="btn btn-ghost" href="#/sprints">◀ ALL SPRINTS</a>
-            ${nextS ? `<a class="btn btn-primary" href="#/sprint/${nextS.id}">NEXT SPRINT: ${nextS.code} ▶</a>` : `<a class="btn btn-primary" href="#/lab/pipeline">TO THE PIPELINE ▶</a>`}
+            ${goldenNext ? `<a class="btn btn-primary" href="#/sprint/${goldenNext.id}">⭑ GOLDEN PATH ${gs + 1}/${GOLDEN.length}: ${goldenNext.code} ▶</a>`
+              : (gs === GOLDEN.length && gs > 0) ? `<a class="btn btn-primary" href="#/certificate">⭑ PATH COMPLETE — CLAIM THE CERT ▶</a>`
+              : nextS ? `<a class="btn btn-primary" href="#/sprint/${nextS.id}">NEXT SPRINT: ${nextS.code} ▶</a>` : `<a class="btn btn-primary" href="#/lab/pipeline">TO THE PIPELINE ▶</a>`}
           </div>
         </div>
       </div>`;
@@ -554,6 +731,12 @@
     });
     viewport.querySelector("#ship-btn").addEventListener("click", () => {
       if (sprintChecks.has(shipId)) sprintChecks.delete(shipId); else sprintChecks.add(shipId);
+      saveSet(SPRINT_KEY, sprintChecks);
+      render();
+    });
+    const vbtn = viewport.querySelector("#verify-btn");
+    if (vbtn) vbtn.addEventListener("click", () => {
+      if (sprintChecks.has(verifyId)) sprintChecks.delete(verifyId); else sprintChecks.add(verifyId);
       saveSet(SPRINT_KEY, sprintChecks);
       render();
     });
@@ -610,7 +793,7 @@
   /* reset */
   document.getElementById("reset-progress").addEventListener("click", () => {
     if (!confirm("Reset ALL progress, proofs, timer, and pipeline?")) return;
-    ["am_done_v1", "am_proof_v1", "am_timer_v1", "am_pipeline_v1", "am_sprint_v1"].forEach(k => localStorage.removeItem(k));
+    ["am_done_v1", "am_proof_v1", "am_timer_v1", "am_pipeline_v1", "am_sprint_v1", "am_cert_name_v1"].forEach(k => localStorage.removeItem(k));
     done = loadSet(DONE_KEY); proofs = loadSet(PROOF_KEY); sprintChecks = loadSet(SPRINT_KEY);
     location.hash = "#/"; render();
   });

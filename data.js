@@ -1976,3 +1976,8 @@ const STAGES = [
     tagline: "Monetization, media pipelines, tiny models, and open-source credibility.",
     modules: ["m8", "m14"], sprints: ["research-video", "site-3d", "tiny-model", "oss-contribution"] }
 ];
+
+/* THE GOLDEN PATH (Phase 3, D21) — the canonical beginner arc, in order.
+   Emphasis, not removal: every other sprint stays fully available.
+   first ship -> AI design -> local models -> loop engineering -> RAG -> persistent agent */
+const GOLDEN_PATH = ["ai-tool", "ai-landing", "local-utility", "coding-loop", "doc-search", "hermes-cli"];

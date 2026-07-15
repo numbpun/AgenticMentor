@@ -9,16 +9,22 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` landed (committed) · no
 - [x] **A1. m13 OAuth walkthrough** — spec: docs/specs/a-content-gaps.md · 3 URLs verified 2026-07-14, registered
 - [x] **A2. m10 LLM-as-judge worked example** — m10l1: rubric → judge prompt → scored run w/ disagreement → 20-label validation; biases named; drill + check; no new URLs
 - [x] **A3. m9 cost-cap worked example** — m9l2 budget-loop.js (pre-flight check, clean abort, escalation report); m9l1 + m9l3 also gained drill + check (m9 excluded from item B). All of item A browser-verified, zero console errors.
-- [ ] **B. Legacy drills m1–m14** — spec: docs/specs/b-legacy-drills.md
+- [~] **B. Legacy drills m1–m14** — spec: docs/specs/b-legacy-drills.md
+  - QUALITY GATE: Haiku drafts reviewed 2026-07-14. KNOWLEDGE CHECKs accepted (spot-checked
+    against lesson facts; 2 answers flagged for orchestrator rewrite: m5l1 Q1 invented
+    dollar math, m2l1 Q1 wording). PRACTICE DRILLs REJECTED wholesale — systemic duplication
+    of each lesson's BUILD exercise (m3l2/m4l1/m5l2/m7l1/m7l2/m8l4/most of B3 near-verbatim).
+    Redo escalated to Sonnet (drill design needs judgment) → docs/phase3-drafts/b-drills-redo.md.
   - [ ] B1 range m1–m4 drafted / reviewed / merged
   - [ ] B2 range m5–m8 drafted / reviewed / merged
   - [ ] B3 range m10–m14 drafted / reviewed / merged
 - [ ] **H. New modules** — spec: docs/specs/h-new-modules.md
   - [ ] m25 Spec-Driven Development (Stage 1)
   - [ ] m26 Frameworks (optional, Stage 4)
-- [ ] **D. Golden path** — spec: docs/specs/d-golden-path.md
-- [ ] **E. Progressive build + #/portfolio** — spec: docs/specs/e-progressive-portfolio.md
-- [ ] **F. Two-tier certificate #/certificate** — spec: docs/specs/f-certificate.md
+- [x] **D. Golden path** — GOLDEN_PATH in data.js; home strip, sprint chips, golden next-step nav. Browser-verified.
+- [x] **E. Progressive build + #/portfolio** — compound fields on all 5 golden follow-ups; portfolio (empty/partial/full states verified in browser).
+- [x] **F. Two-tier certificate #/certificate** — tier logic computed from data; SVG render + name input + download wired; earned + unearned states verified; honesty copy on page AND badge. D21–D23 recorded.
+  - NOTE: renderer support for G (spec table, evaluate section, MARK AS VERIFIED control + :verified flag) shipped HERE; G now only needs content merges.
 - [ ] **G. Sprint specs + evaluate step (29 sprints)** — spec: docs/specs/g-evaluate.md
   - [ ] G1 SPR-01..14 (sprints.js) drafted / reviewed / merged
   - [ ] G2 SPR-15..19 (mod-design, mod-local) drafted / reviewed / merged

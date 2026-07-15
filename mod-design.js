@@ -372,6 +372,9 @@ SPRINTS.push(
   timeTotal: "2.5 HRS",
   mock: false,
   prereqs: ["m15"],
+  compound: `
+<div class="callout"><span class="co-label">GOLDEN PATH · YOUR LAST ARTIFACT</span>
+Shipped SPR-01? Then you already have the perfect subject: build THIS landing page for THAT tool. Real product, real copy, a real demo link — and by the end of the path it's the storefront for something you actually use. No SPR-01 yet? Any real or imagined product works; nothing below depends on it.</div>`,
   meta: {
     difficulty: "BEGINNER",
     cost: "FREE",
