@@ -7,7 +7,7 @@ const MODULES = [
 
 /* ================= MOD-01 ================= */
 {
-  id: "m1", code: "MOD-01", num: "01",
+  id: "m1", code: "MOD-01", num: "01", prereqs: [], timeEst: "~1 HR",
   title: "Agent Fundamentals",
   blurb: "What an agent actually is, how the loop works, and your first real mission on your own project.",
   objective: "Understand the anatomy of an agent well enough to command one — then run your first real mission.",
@@ -106,7 +106,7 @@ Plan first. Show me the plan before changing any files.</pre></div>
 
 /* ================= MOD-02 ================= */
 {
-  id: "m2", code: "MOD-02", num: "02",
+  id: "m2", code: "MOD-02", num: "02", prereqs: ["m1"], timeEst: "~1.5 HRS",
   title: "Create Your Own Agents",
   blurb: "CLAUDE.md, custom subagents, and skills — build a crew of specialists you'll actually use every day.",
   objective: "Leave this module with 3+ installed, working custom agents personalized to your workflow.",
@@ -294,7 +294,7 @@ description: [What it does + WHEN to use it — this triggers auto-loading]
 
 /* ================= MOD-03 ================= */
 {
-  id: "m3", code: "MOD-03", num: "03",
+  id: "m3", code: "MOD-03", num: "03", prereqs: ["m1", "m2"], timeEst: "~1.5 HRS", optional: true,
   title: "Parallel Orchestration",
   blurb: "Run multiple agents at once — fan out subagents, parallel worktrees, multiple projects — without losing track.",
   objective: "Multiply your throughput: run 2+ agents in parallel on real work, and keep clean track of all of it.",
@@ -445,7 +445,7 @@ Updated: [date]
 
 /* ================= MOD-04 ================= */
 {
-  id: "m4", code: "MOD-04", num: "04",
+  id: "m4", code: "MOD-04", num: "04", prereqs: ["m1"], timeEst: "~1 HR",
   title: "Memory & Context",
   blurb: "Context is RAM, files are disk. Manage both and your agents never forget what matters.",
   objective: "Build a memory system so agents retain knowledge across sessions — and stop wasting context.",
@@ -532,7 +532,9 @@ This works for people, not just code. A notes/clients/acme.md with "prefers emai
   as one-fact-per-file with a WHY line
 - Check notes/ before proposing something we already decided against
 - Facts only. Never store transcripts or speculation.</pre></div>
-<p>3. Test it: make a decision in-session ("we're using X because Y — remember this"), confirm a note file appears, then ask a <em>fresh</em> session a question that requires that memory.</p>`
+<p>3. Test it: make a decision in-session ("we're using X because Y — remember this"), confirm a note file appears, then ask a <em>fresh</em> session a question that requires that memory.</p>
+<div class="callout intel"><span class="co-label">V1 → V2</span>
+This markdown-files system is memory v1 — perfect while your facts fit in a folder. When you need search, provenance, and deletion guarantees, MOD-11 upgrades this exact system into a structured, user-owned store. Same discipline, real database.</div>`
       },
       proof: [
         "notes/ folder exists with at least 2 real fact-files",
@@ -549,7 +551,7 @@ This works for people, not just code. A notes/clients/acme.md with "prefers emai
 
 /* ================= MOD-05 ================= */
 {
-  id: "m5", code: "MOD-05", num: "05",
+  id: "m5", code: "MOD-05", num: "05", prereqs: ["m1"], timeEst: "~1 HR",
   title: "Token Economy",
   blurb: "Where tokens actually go, how caching gives you 90% off, and the habits that cut your bill in half.",
   objective: "Cut your token spend 40–70% with model routing, caching awareness, and scoped prompts.",
@@ -597,7 +599,7 @@ model: haiku
         "I checked my actual usage/cost once this week"
       ],
       resources: [
-        { type: "docs", title: "Claude API pricing", desc: "The live source of truth for per-model pricing.", url: "https://platform.claude.com/docs/en/pricing", src: "platform.claude.com" },
+        { type: "docs", title: "Claude API pricing", desc: "The live source of truth for per-model pricing.", url: "https://platform.claude.com/docs/en/about-claude/pricing", src: "platform.claude.com" },
         { type: "docs", title: "Prompt caching docs", desc: "How caching works, TTLs, and how to verify cache hits.", url: "https://platform.claude.com/docs/en/build-with-claude/prompt-caching", src: "platform.claude.com" }
       ]
     },
@@ -650,7 +652,7 @@ Fix I'm making this week: ______</pre></div>
 
 /* ================= MOD-06 ================= */
 {
-  id: "m6", code: "MOD-06", num: "06",
+  id: "m6", code: "MOD-06", num: "06", prereqs: ["m1"], timeEst: "~1 HR",
   title: "Anti-Hallucination Protocol",
   blurb: "Make it impossible for your agents to confidently lie to you: grounding, verification, and adversarial review.",
   objective: "Install a verification layer so agent output is trustworthy by construction, not by hope.",
@@ -744,11 +746,59 @@ When you sell agent-built work (MOD-08), your verification protocol IS your qual
 
 /* ================= MOD-07 ================= */
 {
-  id: "m7", code: "MOD-07", num: "07",
-  title: "Ship in 3 Hours",
-  blurb: "The T-minus playbook: scope ruthlessly, build in parallel, deploy before you overthink. Then actually do it.",
-  objective: "Ship one real, public, working product in a single 3-hour session — using everything from MOD-01 to 06.",
+  id: "m7", code: "MOD-07", num: "07", prereqs: [], timeEst: "~1.5 HRS",
+  title: "Start Here: Ship in 3 Hours",
+  blurb: "Orientation + the T-minus playbook: how this platform works, how to pick a 2–3 hour project, and how to actually ship it.",
+  objective: "Understand how to use this platform, then ship one real, public, working product in a single 3-hour session.",
   lessons: [
+    {
+      id: "m7l0",
+      title: "Orientation — how to use this platform",
+      sub: "One path, ten stages, every module ends in something you ship and keep.",
+      brief: `
+<p>This platform has one job: get you <strong>shipping useful AI tools in 2–3 hour sessions</strong>, and understanding what you built. Everything is organized around that promise.</p>
+<h3>The three content types</h3>
+<table class="tbl">
+<tr><th>Type</th><th>What it is</th><th>Time</th></tr>
+<tr><td>MODULE</td><td>Teaches one capability. Lessons run BRIEF (understand) → BUILD (do) → PROOF (verify) → RESOURCES (go deeper).</td><td>~1–2 hrs</td></tr>
+<tr><td>SHIPPING SPRINT</td><td>A guided build with milestones, tests, troubleshooting, and a ship step. Ends with a working, usable artifact.</td><td>2–3 hrs</td></tr>
+<tr><td>OPS TOOL</td><td>Utilities: token calculator, ship timer, venture pipeline board.</td><td>—</td></tr>
+</table>
+<h3>The learning path</h3>
+<p>The rail (and the home page) shows <strong>ten stages in order</strong>: ship fast → design with AI → local models → agent engineering → memory &amp; retrieval → persistent agents (Hermes, OpenClaw) → VPS &amp; remote infra → voice → personal integrations → advanced &amp; earn. Each module lists its <strong>prerequisites as chips</strong> — nothing is hard-locked, but the chips tell you what a module assumes. Modules marked OPTIONAL are branches: valuable, skippable, and never blocking the next stage.</p>
+<div class="callout intel"><span class="co-label">OPERATOR INSIGHT</span>
+You don't need permission to jump ahead. But if a lesson feels like it's assuming things you don't know, check its prereq chips — the gap is usually one module back, not five.</div>
+<h3>How to pick a 2–3 hour project</h3>
+<ul>
+<li><strong>One user, one problem, one action.</strong> "A tool that extracts action items from meeting notes" ships. "A productivity platform" doesn't.</li>
+<li><strong>Mock-first:</strong> sprints marked MOCK need zero credentials or spend — the wiring is real, the data is fake and labeled.</li>
+<li><strong>Check the chips:</strong> every sprint states difficulty, cost, local/cloud, OS, and hardware. Local-AI sprints list per-hardware pathways — believe them.</li>
+<li><strong>Minimum Usable Version discipline:</strong> every sprint splits scope into MUST / NICE / HARDENING / LATER. You build MUST. That's the sprint.</li>
+</ul>
+<h3>Local vs cloud — the standing rule</h3>
+<p>Cloud models (Claude) when you need maximum quality, tool use, and long context. Local models (Stage 2, via Ollama) when you need privacy, offline operation, zero marginal cost, or you're wiring a always-on personal system. Most real systems end up <strong>hybrid</strong> — and this path teaches you to choose per task, not per ideology.</p>
+<div class="callout"><span class="co-label">PRACTICE DRILL</span>
+Open the Learning Path on the home page and find: (1) the sprint you'd build a private document summarizer in, (2) the module that teaches Hermes Agent, (3) one OPTIONAL module. 90 seconds. Now you know where things live.</div>
+<div class="callout"><span class="co-label">KNOWLEDGE CHECK</span>
+Q1: A sprint says MOCK — what does that buy you? <span class="dim">No credentials, no spend; real wiring on labeled fake data.</span>
+Q2: You want an always-on agent that messages you a morning brief. Which stages matter? <span class="dim">Stage 5 (persistent agents) and, to run it off-laptop, Stage 6 (VPS).</span>
+Q3: When do you build NICE-list features? <span class="dim">Only after MUST is green and tested — if time remains.</span></div>`,
+      build: {
+        title: "Set your first target",
+        time: "EST. 10 MIN",
+        html: `
+<p>Skim the Shipping Sprints index and pick the sprint you'll run <em>after</em> this module (default: SPR-01 — Ship an AI Tool; it's the guided version of this module's capstone). Then open the <strong>Ship Timer</strong> ops tool so you know where it lives. That's it — orientation should not take longer than this.</p>`
+      },
+      proof: [
+        "I know the three content types and what each is for",
+        "I found the persistent-agent stage and one OPTIONAL module on the path",
+        "I picked the sprint I'll run after this module"
+      ],
+      resources: [
+        { type: "article", title: "Building Effective Agents", desc: "Anthropic's simplicity-first philosophy — the mindset behind the whole path.", url: "https://www.anthropic.com/engineering/building-effective-agents", src: "anthropic.com" },
+        { type: "docs", title: "Claude Code quickstart", desc: "If Claude Code isn't installed yet, do this before Stage 1.", url: "https://code.claude.com/docs/en/quickstart", src: "code.claude.com" }
+      ]
+    },
     {
       id: "m7l1",
       title: "The T-minus playbook",
@@ -844,7 +894,7 @@ Write 3 versions: Twitter/X, LinkedIn, and a DM to a friend.</pre></div>
 
 /* ================= MOD-08 ================= */
 {
-  id: "m8", code: "MOD-08", num: "08", priority: true,
+  id: "m8", code: "MOD-08", num: "08", priority: true, prereqs: ["m7"], timeEst: "~2 HRS",
   title: "Monetization Playbooks",
   blurb: "Five concrete revenue plays — 3D websites, animation videos, MCP automations, productized services, micro-SaaS — with pricing and first-client scripts.",
   objective: "Pick one play, build the sellable asset, and get real offers in front of 5+ potential buyers.",
@@ -1043,7 +1093,7 @@ Ship (MOD-07) → demo asset (this module) → 5 DMs → 1 client → testimonia
 
 /* ================= MOD-09 ================= */
 {
-  id: "m9", code: "MOD-09", num: "09",
+  id: "m9", code: "MOD-09", num: "09", prereqs: ["m1", "m6"], timeEst: "~1.5 HRS",
   title: "Loop Engineering",
   blurb: "Design the execution loop around the model: completion conditions, budgets, checkpoints, escalation, and traces.",
   objective: "Engineer loops that finish, stop, and explain themselves — a productive agent is a loop design, not a strong prompt.",
@@ -1194,7 +1244,7 @@ iterations used, what failed along the way, final state.</pre></div>
 
 /* ================= MOD-10 ================= */
 {
-  id: "m10", code: "MOD-10", num: "10",
+  id: "m10", code: "MOD-10", num: "10", prereqs: ["m6"], timeEst: "~1 HR",
   title: "Agent Evaluation",
   blurb: "Evals are unit tests for AI behavior: task suites, graders, error analysis — and when to trust a small model.",
   objective: "Stop judging agents by vibes. Build a small eval, read the errors, and let measurements drive every prompt and model decision.",
@@ -1287,7 +1337,7 @@ Keep every eval run's report. Before any prompt/model/rule change ships: run the
       ],
       resources: [
         { type: "article", title: "Error analysis (hamel.dev)", desc: "The practitioner's guide to reading failures instead of guessing.", url: "https://hamel.dev/blog/posts/evals/", src: "hamel.dev" },
-        { type: "docs", title: "Claude API pricing", desc: "The price table your eval-driven model routing gets judged against.", url: "https://platform.claude.com/docs/en/pricing", src: "platform.claude.com" }
+        { type: "docs", title: "Claude API pricing", desc: "The price table your eval-driven model routing gets judged against.", url: "https://platform.claude.com/docs/en/about-claude/pricing", src: "platform.claude.com" }
       ]
     }
   ]
@@ -1295,7 +1345,7 @@ Keep every eval run's report. Before any prompt/model/rule change ships: run the
 
 /* ================= MOD-11 ================= */
 {
-  id: "m11", code: "MOD-11", num: "11",
+  id: "m11", code: "MOD-11", num: "11", prereqs: ["m4"], timeEst: "~1 HR",
   title: "Knowledge Graphs & User-Owned Data",
   blurb: "Entities, triples, provenance, retrieval — and databases you own: searchable, exportable, deletable.",
   objective: "Structure what you and your agents know: graphs for connections, owned stores for memory — with provenance on everything.",
@@ -1402,7 +1452,7 @@ Worst gap: ______</pre></div>
 
 /* ================= MOD-12 ================= */
 {
-  id: "m12", code: "MOD-12", num: "12",
+  id: "m12", code: "MOD-12", num: "12", prereqs: ["m2", "m4", "m19"], timeEst: "~1 HR",
   title: "Personal Agent Runtimes",
   blurb: "Persistent agents that live beyond a session — skills, schedules, channels, permissions — without marrying a framework.",
   objective: "Understand the anatomy of always-on personal agents (Hermes, OpenClaw, or your own) and the permission model that makes them safe to run.",
@@ -1412,7 +1462,7 @@ Worst gap: ______</pre></div>
       title: "Anatomy of a persistent agent",
       sub: "Session agents end when you close the terminal. Runtimes persist. Same primitives, higher stakes.",
       brief: `
-<p>Everything so far has been <em>session</em> agents: you open a terminal, command, close, done. A <strong>personal agent runtime</strong> persists — it holds memory, runs on schedules, listens on channels (chat apps, email), and acts while you sleep. Hermes Agent and OpenClaw are two systems in this space; more ship every quarter. They ALL reduce to six primitives:</p>
+<p>Everything so far has been <em>session</em> agents: you open a terminal, command, close, done. A <strong>personal agent runtime</strong> persists — it holds memory, runs on schedules, listens on channels (chat apps, email), and acts while you sleep. Hermes Agent and OpenClaw are two systems in this space — each now has its own module (MOD-20, MOD-21) with real installs and builds. They ALL reduce to six primitives:</p>
 <table class="tbl">
 <tr><th>Primitive</th><th>What it is</th><th>You already know it as</th></tr>
 <tr><td>Instructions</td><td>Standing identity + rules</td><td>CLAUDE.md (m2l1)</td></tr>
@@ -1439,7 +1489,7 @@ MEMORY: [what it must remember between runs]
 CHANNEL: [where it reports — terminal, file, chat]
 NEVER ALLOWED TO: [your hard lines — send, delete, spend]
 ESCALATES WHEN: [conditions that require you]</pre></div>
-<p>This spec is portable across Hermes, OpenClaw, or your own loop — and it's the requirements doc for SPR-08, where you build the runtime-neutral version yourself.</p>`
+<p>This spec is portable across Hermes, OpenClaw, or your own loop — and it's the requirements doc for SPR-08, where you build the runtime-neutral version yourself. When you want the production versions of these primitives, MOD-20 (Hermes) and MOD-21 (OpenClaw) install the real thing.</p>`
       },
       proof: [
         "AGENT-SPEC.md exists with tools tiered read/write/external",
@@ -1493,7 +1543,7 @@ DOES NOT EXIST: send_email, delete_file, spend_money
 SECRETS: [which env vars, which tools see them]
 SANDBOX: [the one directory it can write]
 LOG: every action -> runs.log, values redacted</pre></div>
-<p>SPR-08 implements this manifest in working code — mock runtime first, then local, then (if you choose) a Hermes/OpenClaw adapter.</p>`
+<p>SPR-08 implements this manifest in working code — mock runtime first, then local. For the real runtimes, the same permission thinking applies directly: MOD-20 (Hermes) and MOD-21 (OpenClaw) show where each system enforces — or expects YOU to enforce — every tier of this model.</p>`
       },
       proof: [
         "permissions.md exists with every tool tiered",
@@ -1510,7 +1560,7 @@ LOG: every action -> runs.log, values redacted</pre></div>
 
 /* ================= MOD-13 ================= */
 {
-  id: "m13", code: "MOD-13", num: "13",
+  id: "m13", code: "MOD-13", num: "13", prereqs: ["m2", "m6", "m19"], timeEst: "~1 HR",
   title: "Integrations: Email, Calendar & APIs",
   blurb: "Wire agents into real accounts and services — read-only first, mock-first, injection-aware, approval-gated.",
   objective: "Learn the integration discipline: adapters, scopes, untrusted content, and orchestration — the patterns behind every automation that touches your real life.",
@@ -1616,7 +1666,7 @@ do (the confusable neighbor), and the exact input schema.</pre></div>
 
 /* ================= MOD-14 ================= */
 {
-  id: "m14", code: "MOD-14", num: "14",
+  id: "m14", code: "MOD-14", num: "14", prereqs: ["m1", "m6"], timeEst: "~1 HR", optional: true,
   title: "Open-Source Operator",
   blurb: "Contribute to real projects with agent speed and human standards — reproduce, minimal fix, tests, communication.",
   objective: "Make one real contribution workflow yours: from finding an issue to a maintainer-grade PR — with agents as navigators, never as your signature.",
@@ -1707,8 +1757,49 @@ Three PRs to the SAME project beats three drive-bys: trust accumulates, reviews 
 ];
 
 const LABS = [
-  { id: "sim",      code: "LAB-A", title: "Orchestration Simulator", desc: "Feel sequential vs parallel dispatch on the mission clock." },
+  { id: "sim",      code: "LAB-A", title: "Orchestration Simulator", desc: "Feel sequential vs parallel dispatch on the mission clock.", retired: true },
   { id: "calc",     code: "LAB-B", title: "Token Calculator",        desc: "Model choice + caching, in real dollars." },
   { id: "timer",    code: "LAB-C", title: "Ship Timer",              desc: "The 3-hour T-minus countdown with phase checkpoints." },
   { id: "pipeline", code: "LAB-D", title: "Venture Pipeline",        desc: "Idea → Built → Shipped → Pitched → PAID. Your revenue board." }
+];
+
+/* ============================================================
+   THE CANONICAL LEARNING PATH (Phase 2 reconstruction)
+   One route through everything. Render order everywhere comes
+   from this structure — NEVER from MODULES/SPRINTS array order.
+   Module/sprint ids listed here may load from later script
+   files; renderers must filter against what actually loaded.
+   Map: docs/module-migration-map.md
+   ============================================================ */
+const STAGES = [
+  { id: "s0", num: "0", name: "Orientation & First Ship",
+    tagline: "How this platform works — then ship something real, today.",
+    modules: ["m7"], sprints: ["ai-tool"] },
+  { id: "s1", num: "1", name: "Design & Ship Apps with AI",
+    tagline: "Turn vague ideas into deployed, coherent products — with Claude Code and AI app builders.",
+    modules: ["m15", "m16"], sprints: ["ai-landing", "ui-rescue"] },
+  { id: "s2", num: "2", name: "Local Models & Ollama",
+    tagline: "Run models on your own hardware: private, offline, free per token.",
+    modules: ["m17", "m18"], sprints: ["local-utility", "model-router"] },
+  { id: "s3", num: "3", name: "Agent Foundations & Loop Engineering",
+    tagline: "Build agents that ground their claims, repair their failures, and stop on time and on budget.",
+    modules: ["m1", "m2", "m6", "m9", "m5", "m10", "m3"], sprints: ["coding-loop", "onboarding-agent", "agent-team"] },
+  { id: "s4", num: "4", name: "Data, Memory & Knowledge Graphs",
+    tagline: "Give your systems memory: files → structured stores → retrieval → graphs.",
+    modules: ["m4", "m11"], sprints: ["doc-search", "memory-vault", "knowledge-graph"] },
+  { id: "s5", num: "5", name: "Persistent Agents — Hermes & OpenClaw",
+    tagline: "Agents that outlive the session: memory, schedules, gateways, messaging — safely.",
+    modules: ["m19", "m12", "m20", "m21"], sprints: ["personal-runtime", "hermes-cli", "hermes-briefing", "openclaw-assistant", "openclaw-workflow"] },
+  { id: "s6", num: "6", name: "VPS & Remote Infrastructure",
+    tagline: "Take agents off your laptop: a server that survives reboots, reachable only by you.",
+    modules: ["m22"], sprints: ["agent-server", "model-gateway"] },
+  { id: "s7", num: "7", name: "Voice Systems",
+    tagline: "Local dictation, a Jarvis of your own, consented voices, and real-time voice agents.",
+    modules: ["m23", "m24"], sprints: ["local-jarvis", "dictation", "own-voice", "voice-cs"] },
+  { id: "s8", num: "8", name: "Personal Integrations",
+    tagline: "Email, calendar, and APIs — read-only first, injection-defended, approval-gated.",
+    modules: ["m13"], sprints: ["inbox-intel", "day-planner", "api-manager"] },
+  { id: "s9", num: "9", name: "Advanced Building & Earning",
+    tagline: "Monetization, media pipelines, tiny models, and open-source credibility.",
+    modules: ["m8", "m14"], sprints: ["research-video", "site-3d", "tiny-model", "oss-contribution"] }
 ];

@@ -76,3 +76,59 @@ stay zero-build.
 Lesson→sprint strips come from the `LESSON_SPRINTS` map; module→sprint "Apply it" chips are
 computed from sprint `prereqs`. Original lesson HTML was left byte-identical. This keeps coupling
 in one place and made the extension low-risk; reconstruction (D4) may revisit.
+
+
+## D13 — One canonical path via STAGES; codes stay stable (Phase 2, 2026-07-11)
+Reconstruction (D4) executed: a `STAGES` structure in data.js defines the single learning
+path (10 stages); ALL ordering (nav, home, prev/next, sprint index) derives from it, never
+from array order. Module/lesson/sprint ids AND display codes were kept stable so
+localStorage and in-prose references ("MOD-09") survive; sequence is conveyed by stage
+grouping, not renumbering. m3/m14 became optional branches; m7 became the Stage-0 entry
+with a new orientation lesson (m7l0).
+
+## D14 — Phase 2 content ships in per-domain files pushing into shared globals
+New curriculum lives in mod-design/local/persistent/infra/voice.js, each pushing into
+MODULES/SPRINTS/LESSON_SPRINTS/RESOURCES. Chosen for parallel authoring and reviewability;
+safe because of D13 (order is data-driven). data.js keeps m1–m14 + STAGES + LABS.
+
+## D15 — Central verified resource registry
+resources.js holds RESOURCES (registry schema per docs/phase2-authoring-contract.md):
+official flags, dateChecked, license + maintenance warnings, module/sprint links. Rendered
+at #/resources with stage/level/official/search filters. Every URL in the product was
+verified 2026-07-11 (HTTP + relevance; topic-critical items content-verified); one broken
+legacy link found and fixed. Community resources carry explicit warnings. D9 (no invented
+URLs) stands permanently.
+
+## D16 — Sprint schema gained meta / troubleshoot / resources
+All 29 sprints carry difficulty/cost/stack/OS/hardware chips, a symptom-cause-inspect-fix
+troubleshoot table, and verified per-sprint resources. Renderer tolerates absence
+(backwards compatible).
+
+## D17 — Fast-moving install commands defer to live READMEs
+For Hermes/OpenClaw/Ollama, only doc-verified commands are frozen into content (profiles,
+cron, npm/onboard, API endpoints); install one-liners point at the projects' READMEs to
+avoid rot. Trade-off accepted consciously: slightly less copy-paste, far less staleness.
+
+## D18 — Voice content is consent-gated by design
+Voice cloning teaches own-voice/licensed/fictional ONLY; consent file precedes recording;
+deletion scripts must be executed, not just written; CS voice agents disclose AI status in
+the first utterance and never do outbound calling. Model-vs-code license split (F5-TTS:
+MIT code, CC-BY-NC models) is taught explicitly.
+
+## D19 — Branch merge: Phase 2 base + software fixes from the parallel session (2026-07-13)
+Two uncommitted reconstructions existed off tag `pre-curriculum-reconstruction`: the Phase 2
+curriculum rebuild (worktree blissful-bohr-1ae9c2, D13–D18) and a smaller software-fix session
+(worktree ecstatic-mclean-4f5166). Merged on ecstatic-mclean with **Phase 2 as the base** (all
+content, STAGES, registry, mod-*.js kept verbatim), plus the fix session's unique changes ported
+on top:
+- **404 page** — `renderNotFound()` for bad module/lesson/sprint/lab ids (id HTML-escaped);
+  replaces the silent fall-back-to-home.
+- **Keyboard-accessible checkboxes** — proof items and sprint checkpoints get `role="checkbox"`,
+  `tabindex="0"`, `aria-checked`, Enter/Space toggling, and a focus ring.
+- **Collapsible nav stage groups** — the 24-module LEARNING PATH collapses to per-stage groups
+  (only the active stage opens by default; state is in-memory). Replaces the flat
+  `nav-stage-label` list.
+- **z-index tokens** — `--z-fx-noise` / `--z-fx-scanlines` / `--z-modal: 10000` in `:root`.
+- **labs.js pricing prose** — the dead `docs/en/pricing` path mentioned in LAB-B text now points
+  at `docs/en/about-claude/pricing` (Phase 2 had fixed the data.js links but not this prose).
+Cache-busting bumped to `?v=6`. The blissful-bohr worktree is now superseded by this branch.

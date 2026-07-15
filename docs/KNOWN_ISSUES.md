@@ -1,50 +1,43 @@
-# KNOWN ISSUES — honest defect and risk list (tag: pre-curriculum-reconstruction)
+# KNOWN ISSUES — honest defect and risk list
 
-Nothing here is a broken route or console error (none exist at tag time). These are debts, risks,
-and soft spots the next session should know about.
+Updated 2026-07-13 after the branch merge (Phase 2 base + software fixes; see D19).
+No broken routes or console errors at merge time (all 121 routes swept).
 
 ## Content / curriculum
 
-1. **Curriculum reads as "original + appendix"** — MOD-09–14 are appended after the MOD-07/08
-   capstones; no stage grouping in the UI; flat module grid. This is THE reconstruction target
-   (`DECISIONS.md` D4, `NEXT_PHASE.md`).
-2. **Sprint instructions are design-verified, not user-tested.** No sprint has been executed end
-   to end by a learner; time budgets are estimates. Highest-risk steps flagged per sprint in
-   `CURRENT_PROJECTS.md` (e.g. SPR-05 canvas layout, SPR-07 hand-rolled gradient descent,
-   SPR-06 Node 22+ requirement).
-3. **External resource links unverified programmatically** — chosen for credibility, never
-   link-checked; prices in MOD-05 and model names will drift. See `RESOURCE_REGISTRY_STATUS.md`.
-4. **Sprint pages have no resource cards** — lessons carry the links; sprints only link prereq
-   modules. Verified repos/docs/tutorials per sprint are a NEXT_PHASE requirement.
-5. **Hermes/OpenClaw are conceptual only** (D9) — no concrete walkthroughs, versions, or links.
-6. **OAuth is described, never walked through** (m13l1, SPR-09/10 LATER steps) — a step-by-step
-   guide with screenshots/gotchas is missing.
-7. **No troubleshooting sections** — lessons/sprints state failure *tests* but not "when the
-   scaffold prompt produces broken code, do X" guidance. NEXT_PHASE item.
+1. **Sprint instructions are design-verified, not user-tested.** No sprint has been executed
+   end to end by a learner; time budgets are estimates. Highest-risk steps flagged per sprint
+   in `CURRENT_PROJECTS.md`. This is the top remaining NEXT_PHASE item.
+2. **Resource links verified 2026-07-11 (HTTP + relevance; topic-critical items
+   content-verified).** Prices in MOD-05/LAB-B, model names, and fast-moving install commands
+   will still drift — re-check each major revision. See `RESOURCE_REGISTRY_STATUS.md`.
+3. **Legacy lessons (m1–m14) have PROOF checklists but not the Phase 2 drill/troubleshoot
+   depth** — item 7 of NEXT_PHASE is done only for new content.
+4. **OAuth is described, never walked through** (m13l1, SPR-09/10 LATER steps) — a
+   step-by-step guide with screenshots/gotchas is missing.
 
 ## Software / UX
 
-8. **Nav rail is long**: 1 + 14 + 14 + 4 = 33 entries, scrollable but heavy; will worsen with new
-   content. Reconstruction should group/collapse (e.g. by stage).
-9. **Readiness % dropped for pre-existing users** (denominator 20 → 47; D10). No migration needed,
-   but a user may be surprised.
-10. **Cache-busting is manual** — editing JS/CSS without bumping `?v=N` in `index.html` serves
-    stale code to returning visitors (D11). Currently `?v=3`.
-11. **`route()` silently falls back to home** for bad ids — a mistyped sprint link looks like a
-    redirect, not an error. Acceptable, but complicates debugging content typos.
-12. **Full-page innerHTML re-render on every navigation** — fine at current scale; lab timers
-    clean up correctly (checked), but any future stateful widget must handle re-render.
-13. **No 404/empty states beyond the home fallback**; no loading states (not needed while static).
-14. **Accessibility not formally audited** — semantic HTML and contrast are generally good;
-    keyboard interaction on `.proof-item` checkboxes (divs with click handlers) is absent —
-    they're not focusable/toggleable via keyboard. Worth fixing in reconstruction.
-15. **Scanline/noise overlays** sit atop everything (`pointer-events:none`, `z-index` 9997–9998);
-    any future modal/toast must exceed that or look washed.
+5. **Readiness % denominator grew again** (Phase 2: 61 lessons + 29 sprints = 90 items).
+   Pre-existing users' percentages drop; no stored data touched (D10 semantics unchanged).
+6. **Cache-busting is manual** — bump `?v=N` in `index.html` on every JS/CSS change (D11).
+   Currently `?v=6`.
+7. **Full-page innerHTML re-render on every navigation** — fine at current scale; any future
+   stateful widget must handle re-render. Nav-group open/closed state is in-memory only
+   (resets on reload to the active stage — intentional).
+8. **Accessibility not formally audited** — proof/checkpoint checkboxes are keyboard-accessible
+   (`role="checkbox"`, `tabindex`, `aria-checked`, Enter/Space, focus ring), but no full audit
+   (screen reader pass, landmark structure, resource-filter controls) has been done.
+9. **Unknown top-level hash segments still fall back to home** (e.g. `#/bogus`). Bad ids under
+   known types (`#/sprint/nope`) get the 404 "SIGNAL LOST" page — the remaining fallback is
+   acceptable.
 
 ## Process
 
-16. **Single-session authorship** — all 14 sprints + 6 modules were authored in one pass;
-    editorial review (typos, tone drift, duplicated phrasing across sprints) has not happened.
-17. **No link between docs/ planning set and the live app** — docs are for maintainers only; fine,
-    but keep them updated or delete them when they rot (several phase-1 docs will be superseded by
-    reconstruction).
+10. **Single-session authorship of Phase 2 content** — 10 new modules + 15 new sprints were
+    authored in one pass; editorial review (typos, tone drift, duplicated phrasing) has not
+    happened.
+11. **Superseded worktree** — `blissful-bohr-1ae9c2` (Phase 2 original) is now fully contained
+    in this branch; it can be deleted once this branch is committed/merged to main.
+12. **docs/ planning set must be kept current or deleted when it rots** — several phase-1 docs
+    are already superseded by the Phase 2 audit docs.

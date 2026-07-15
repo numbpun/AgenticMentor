@@ -1,5 +1,6 @@
 /* ============================================================
    AGENTIC MENTOR — app core: router, nav, progress, widgets
+   Phase 2: canonical stage path (STAGES), #/sprints, #/resources
    ============================================================ */
 
 (function () {
@@ -16,7 +17,26 @@
   let proofs = loadSet(PROOF_KEY);
   let sprintChecks = loadSet(SPRINT_KEY);
 
-  const allLessons = MODULES.flatMap(m => m.lessons.map(l => ({ mod: m, lesson: l })));
+  /* ---------- canonical order (from STAGES, never array order) ---------- */
+  const REGISTRY = (typeof RESOURCES !== "undefined") ? RESOURCES : [];
+  const stages = (typeof STAGES !== "undefined") ? STAGES : [];
+  const stageOfMod = {}, stageOfSprint = {};
+  const ORDERED_MODULES = [], ORDERED_SPRINTS = [];
+  stages.forEach(st => {
+    st.modules.forEach(id => {
+      const m = MODULES.find(x => x.id === id);
+      if (m) { ORDERED_MODULES.push(m); stageOfMod[id] = st; }
+    });
+    st.sprints.forEach(id => {
+      const s = SPRINTS.find(x => x.id === id);
+      if (s) { ORDERED_SPRINTS.push(s); stageOfSprint[id] = st; }
+    });
+  });
+  /* safety net: anything not placed in STAGES still renders at the end */
+  MODULES.forEach(m => { if (!stageOfMod[m.id]) ORDERED_MODULES.push(m); });
+  SPRINTS.forEach(s => { if (!stageOfSprint[s.id]) ORDERED_SPRINTS.push(s); });
+
+  const allLessons = ORDERED_MODULES.flatMap(m => m.lessons.map(l => ({ mod: m, lesson: l })));
   const totalLessons = allLessons.length;
   function sprintShipped(s) { return sprintChecks.has(s.id + ":shipped"); }
   function shippedCount() { return SPRINTS.filter(sprintShipped).length; }
@@ -25,38 +45,71 @@
     const d = m.lessons.filter(l => done.has(l.id)).length;
     return { d, t: m.lessons.length };
   }
+  function stageProgress(st) {
+    let d = 0, t = 0;
+    st.modules.forEach(id => { const m = MODULES.find(x => x.id === id); if (m) { const p = modProgress(m); d += p.d; t += p.t; } });
+    return { d, t };
+  }
+  function nextLesson() { return allLessons.find(x => !done.has(x.lesson.id)); }
 
   /* ---------- rail ---------- */
+  /* Which stage group the current route lives in (for default-open nav state) */
+  function currentStageGroup() {
+    const r = route();
+    if (r.page === "sprint" && stageOfSprint[r.sprintId]) return stageOfSprint[r.sprintId].id;
+    let modId = (r.page === "mod" || r.page === "lesson") ? r.modId : null;
+    if (!modId) {
+      const nx = nextLesson();
+      modId = nx ? nx.mod.id : (ORDERED_MODULES[0] && ORDERED_MODULES[0].id);
+    }
+    const st = stageOfMod[modId];
+    return st ? st.id : null;
+  }
+  const openGroups = new Set([currentStageGroup()].filter(Boolean));
+
   function renderNav() {
-    let html = `<a href="#/" class="nav-mod ${route().page === "home" ? "active" : ""}"><span class="mod-code">HOME</span><span>Mission Briefing</span></a>`;
-    html += `<div class="nav-section-label">TRAINING MODULES</div>`;
-    html += MODULES.map(m => {
-      const p = modProgress(m);
-      const r = route();
-      const active = (r.page === "mod" && r.modId === m.id) || (r.page === "lesson" && r.modId === m.id);
-      return `<a href="#/mod/${m.id}" class="nav-mod ${active ? "active" : ""}">
-        <span class="mod-code">${m.code}</span>
-        <span>${m.title}</span>
-        <span class="mod-check ${p.d === p.t ? "" : "empty"}">${p.d === p.t ? "◉ DONE" : p.d + "/" + p.t}</span>
-      </a>`;
-    }).join("");
-    html += `<div class="nav-section-label">SHIPPING SPRINTS</div>`;
-    html += SPRINTS.map(s => {
-      const active = route().page === "sprint" && route().sprintId === s.id;
-      return `<a href="#/sprint/${s.id}" class="nav-mod ${active ? "active" : ""}">
-        <span class="mod-code">${s.code}</span>
-        <span>${s.title}</span>
-        <span class="mod-check ${sprintShipped(s) ? "" : "empty"}">${sprintShipped(s) ? "◉" : "○"}</span>
-      </a>`;
-    }).join("");
+    const r = route();
+    let html = `<a href="#/" class="nav-mod ${r.page === "home" ? "active" : ""}"><span class="mod-code">HOME</span><span>Mission Briefing</span></a>`;
+    html += `<div class="nav-section-label">LEARNING PATH</div>`;
+    stages.forEach(st => {
+      const mods = st.modules.map(id => MODULES.find(x => x.id === id)).filter(Boolean);
+      if (!mods.length) return;
+      const doneMods = mods.filter(m => { const p = modProgress(m); return p.d === p.t; }).length;
+      const open = openGroups.has(st.id);
+      html += `<button class="nav-group ${open ? "open" : ""}" data-group="${st.id}" aria-expanded="${open}">
+        <span class="ng-arrow">${open ? "▾" : "▸"}</span><span class="ng-label">STAGE ${st.num} · ${st.name}</span><span class="ng-count">${doneMods}/${mods.length}</span>
+      </button>`;
+      if (open) html += mods.map(m => {
+        const p = modProgress(m);
+        const active = (r.page === "mod" && r.modId === m.id) || (r.page === "lesson" && r.modId === m.id);
+        return `<a href="#/mod/${m.id}" class="nav-mod ${active ? "active" : ""}">
+          <span class="mod-code">${m.code}</span>
+          <span>${m.title}${m.optional ? ` <span class="opt-flag">OPT</span>` : ""}</span>
+          <span class="mod-check ${p.d === p.t ? "" : "empty"}">${p.d === p.t ? "◉ DONE" : p.d + "/" + p.t}</span>
+        </a>`;
+      }).join("");
+    });
+    html += `<div class="nav-section-label">BUILD & BROWSE</div>`;
+    html += `<a href="#/sprints" class="nav-mod ${r.page === "sprints" || r.page === "sprint" ? "active" : ""}">
+      <span class="mod-code">SPRINTS</span><span>All Shipping Sprints</span>
+      <span class="mod-check ${shippedCount() === SPRINTS.length ? "" : "empty"}">${shippedCount()}/${SPRINTS.length}</span></a>`;
+    html += `<a href="#/resources" class="nav-mod ${r.page === "resources" ? "active" : ""}">
+      <span class="mod-code">INTEL</span><span>Resource Registry</span></a>`;
     html += `<div class="nav-section-label">OPS TOOLS</div>`;
-    html += LABS.map(l => {
-      const active = route().page === "lab" && route().labId === l.id;
+    html += LABS.filter(l => !l.retired).map(l => {
+      const active = r.page === "lab" && r.labId === l.id;
       return `<a href="#/lab/${l.id}" class="nav-mod ${active ? "active" : ""}">
         <span class="mod-code">${l.code}</span><span>${l.title}</span>
       </a>`;
     }).join("");
     nav.innerHTML = html;
+    nav.querySelectorAll(".nav-group").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const g = btn.dataset.group;
+        if (openGroups.has(g)) openGroups.delete(g); else openGroups.add(g);
+        renderNav();
+      });
+    });
   }
 
   function renderProgress() {
@@ -75,77 +128,205 @@
     if (parts[0] === "lesson" && parts[1] && parts[2]) return { page: "lesson", modId: parts[1], lessonId: parts[2] };
     if (parts[0] === "lab" && parts[1]) return { page: "lab", labId: parts[1] };
     if (parts[0] === "sprint" && parts[1]) return { page: "sprint", sprintId: parts[1] };
+    if (parts[0] === "sprints") return { page: "sprints" };
+    if (parts[0] === "resources") return { page: "resources" };
     return { page: "home" };
   }
 
   function render() {
     const r = route();
+    const g = currentStageGroup();
+    if (g) openGroups.add(g);
     viewport.scrollTop = 0; window.scrollTo(0, 0);
     if (r.page === "home") renderHome();
     else if (r.page === "mod") renderModule(r.modId);
     else if (r.page === "lesson") renderLesson(r.modId, r.lessonId);
     else if (r.page === "lab") renderLab(r.labId);
     else if (r.page === "sprint") renderSprint(r.sprintId);
+    else if (r.page === "sprints") renderSprintsIndex();
+    else if (r.page === "resources") renderResources();
     renderNav(); renderProgress();
     document.getElementById("rail").classList.remove("open");
     enhanceCodeBlocks();
   }
 
+  /* ---------- shared bits ---------- */
+  function sprintChip(s) {
+    return `<a class="lab-chip" href="#/sprint/${s.id}">
+      <div class="lab-code">${s.code} · ${sprintShipped(s) ? "◉ SHIPPED" : "⏱ " + s.timeTotal}</div>
+      <h4>${s.title}</h4><p style="font-size:11px;margin-top:4px">${s.desc}</p></a>`;
+  }
+  function modCard(m) {
+    const p = modProgress(m);
+    return `<a class="mod-card ${m.priority ? "priority" : ""}" href="#/mod/${m.id}">
+      <div class="code"><span>${m.code}${m.optional ? ` <span class="opt-flag">OPTIONAL</span>` : ""}</span><span class="${p.d === p.t ? "done" : ""}">${p.d === p.t ? "◉ COMPLETE" : p.d + " / " + p.t}</span></div>
+      <h3>${m.title}</h3><p>${m.blurb}</p>
+      <div class="mini-meter"><div style="width:${p.t ? 100 * p.d / p.t : 0}%"></div></div>
+    </a>`;
+  }
+  function metaChips(s) {
+    if (!s.meta) return "";
+    const m = s.meta;
+    return [m.difficulty, m.cost, m.stack, m.os, m.hw]
+      .filter(Boolean).map(x => `<span class="sm-item meta-chip">${x}</span>`).join("");
+  }
+
   /* ---------- pages ---------- */
   function renderHome() {
     const doneCount = [...done].filter(id => allLessons.some(x => x.lesson.id === id)).length;
-    const next = allLessons.find(x => !done.has(x.lesson.id));
+    const next = nextLesson();
+    const nextStage = next ? stageOfMod[next.mod.id] : null;
     viewport.innerHTML = `
       <div class="hero fade-in">
-        <div class="hero-eyebrow">OPERATOR TRAINING PROGRAM // ${MODULES.length} MISSIONS · ${SPRINTS.length} SPRINTS · ${LABS.length} TOOLS</div>
+        <div class="hero-eyebrow">OPERATOR TRAINING PROGRAM // ${stages.length} STAGES · ${MODULES.length} MISSIONS · ${SPRINTS.length} SPRINTS</div>
         <h1>COMMAND<br><span class="accent">AGENTS.</span><br><span class="outline">SHIP. EARN.</span></h1>
-        <p class="hero-sub">You're not learning to "use AI." You're training to <b>run a crew of tireless specialist agents</b> — create them, orchestrate them in parallel, keep them honest, keep them cheap — and convert that into shipped products and <b>real revenue</b>. Every lesson ends with something you build and keep.</p>
+        <p class="hero-sub">You're not learning to "use AI." You're training to <b>run a crew of tireless specialist agents</b> — create them, run them locally, keep them honest, keep them cheap, keep them running while you sleep — and convert that into shipped products and <b>real revenue</b>. One path, ten stages, every stop ends with something you build and keep.</p>
         <div class="hero-cta-row">
           ${next
             ? `<a class="btn btn-primary" href="#/lesson/${next.mod.id}/${next.lesson.id}">▶ ${doneCount === 0 ? "BEGIN TRAINING" : "CONTINUE"} — ${next.mod.code}</a>`
             : `<a class="btn btn-primary" href="#/lab/pipeline">◉ ALL MISSIONS COMPLETE — RUN THE PIPELINE</a>`}
-          <a class="btn btn-ghost" href="#/mod/m8">★ MONETIZATION FIRST</a>
+          <a class="btn btn-ghost" href="#/sprints">⏱ BROWSE SPRINTS</a>
+          <a class="btn btn-ghost" href="#/mod/m8">★ MONETIZATION</a>
         </div>
         <div class="hero-stats">
           <div class="hero-stat"><div class="num">${doneCount}/${totalLessons}</div><div class="lbl">LESSONS CLEARED</div></div>
+          <div class="hero-stat"><div class="num">${shippedCount()}/${SPRINTS.length}</div><div class="lbl">SPRINTS SHIPPED</div></div>
           <div class="hero-stat"><div class="num">3h</div><div class="lbl">IDEA → SHIPPED</div></div>
           <div class="hero-stat"><div class="num">$0→$1</div><div class="lbl">THE ONLY KPI</div></div>
-          <div class="hero-stat"><div class="num">∞</div><div class="lbl">PARALLEL WORKERS</div></div>
         </div>
       </div>
-      <div class="section-head fade-in"><h2>Training Modules</h2><div class="rule"></div><span class="tag">BRIEF → BUILD → PROOF</span></div>
-      <div class="mod-grid fade-in">
-        ${MODULES.map(m => {
-          const p = modProgress(m);
-          return `<a class="mod-card ${m.priority ? "priority" : ""}" href="#/mod/${m.id}">
-            <div class="code"><span>${m.code}</span><span class="${p.d === p.t ? "done" : ""}">${p.d === p.t ? "◉ COMPLETE" : p.d + " / " + p.t}</span></div>
-            <h3>${m.title}</h3><p>${m.blurb}</p>
-            <div class="mini-meter"><div style="width:${p.t ? 100 * p.d / p.t : 0}%"></div></div>
-          </a>`;
-        }).join("")}
-      </div>
-      <div class="section-head fade-in"><h2>Shipping Sprints</h2><div class="rule"></div><span class="tag">2–3 HRS → USABLE RESULT</span></div>
-      <div class="mod-grid fade-in">
-        ${SPRINTS.map(s => `<a class="mod-card sprint" href="#/sprint/${s.id}">
-          <div class="code"><span>${s.code}</span><span class="${sprintShipped(s) ? "spr-shipped" : ""}">${sprintShipped(s) ? "◉ SHIPPED" : "⏱ " + s.timeTotal}</span></div>
-          <h3>${s.title}</h3><p>${s.desc}</p>
-        </a>`).join("")}
-      </div>
+      <div class="section-head fade-in"><h2>The Learning Path</h2><div class="rule"></div><span class="tag">ONE ROUTE · OPTIONAL BRANCHES</span></div>
+      ${stages.map(st => {
+        const mods = st.modules.map(id => MODULES.find(x => x.id === id)).filter(Boolean);
+        if (!mods.length) return "";
+        const sp = st.sprints.map(id => SPRINTS.find(x => x.id === id)).filter(Boolean);
+        const p = stageProgress(st);
+        const here = nextStage && nextStage.id === st.id;
+        return `<div class="stage-block fade-in ${here ? "here" : ""}">
+          <div class="stage-head">
+            <span class="stage-num">STAGE ${st.num}</span>
+            <h3>${st.name}</h3>
+            ${here ? `<span class="stage-here">▶ YOU ARE HERE</span>` : `<span class="stage-prog ${p.t && p.d === p.t ? "done" : ""}">${p.t && p.d === p.t ? "◉ COMPLETE" : p.d + " / " + p.t}</span>`}
+          </div>
+          <p class="stage-tagline">${st.tagline}</p>
+          <div class="mod-grid">${mods.map(modCard).join("")}</div>
+          ${sp.length ? `<div class="lab-strip stage-sprints">${sp.map(sprintChip).join("")}</div>` : ""}
+        </div>`;
+      }).join("")}
       <div class="section-head fade-in"><h2>Ops Tools</h2><div class="rule"></div><span class="tag">HANDS ON</span></div>
       <div class="lab-strip fade-in">
-        ${LABS.map(l => `<a class="lab-chip" href="#/lab/${l.id}"><div class="lab-code">${l.code}</div><h4>${l.title}</h4><p style="font-size:11px;margin-top:4px">${l.desc}</p></a>`).join("")}
+        ${LABS.filter(l => !l.retired).map(l => `<a class="lab-chip" href="#/lab/${l.id}"><div class="lab-code">${l.code}</div><h4>${l.title}</h4><p style="font-size:11px;margin-top:4px">${l.desc}</p></a>`).join("")}
+      </div>`;
+  }
+
+  function renderSprintsIndex() {
+    viewport.innerHTML = `
+      <div class="crumb"><a href="#/">HOME</a> / SPRINTS</div>
+      <div class="mod-head fade-in">
+        <h1>Shipping Sprints</h1>
+        <p class="mod-obj"><b>THE DEAL:</b> every sprint is a guided 2–3 hour build — milestones, tests, troubleshooting, ship step — ending in a working artifact you keep. MOCK-badged sprints need zero credentials.</p>
+      </div>
+      ${stages.map(st => {
+        const sp = st.sprints.map(id => SPRINTS.find(x => x.id === id)).filter(Boolean);
+        if (!sp.length) return "";
+        return `<div class="section-head fade-in"><h2>Stage ${st.num} — ${st.name}</h2><div class="rule"></div></div>
+        <div class="mod-grid fade-in">
+          ${sp.map(s => `<a class="mod-card sprint" href="#/sprint/${s.id}">
+            <div class="code"><span>${s.code}${s.mock ? ` <span class="opt-flag">MOCK</span>` : ""}</span><span class="${sprintShipped(s) ? "spr-shipped" : ""}">${sprintShipped(s) ? "◉ SHIPPED" : "⏱ " + s.timeTotal}</span></div>
+            <h3>${s.title}</h3><p>${s.desc}</p>
+            ${s.meta ? `<p class="card-meta">${[s.meta.difficulty, s.meta.stack, s.meta.cost].filter(Boolean).join(" · ")}</p>` : ""}
+          </a>`).join("")}
+        </div>`;
+      }).join("")}`;
+  }
+
+  function renderResources() {
+    const officialCount = REGISTRY.filter(r => r.official).length;
+    viewport.innerHTML = `
+      <div class="crumb"><a href="#/">HOME</a> / INTEL</div>
+      <div class="mod-head fade-in">
+        <h1>Resource Registry</h1>
+        <p class="mod-obj"><b>EVERY LINK CHECKED:</b> ${REGISTRY.length} resources (${officialCount} official, ${REGISTRY.length - officialCount} community), each verified on its dateChecked. Community projects are labeled — review code and permissions before you run them.</p>
+      </div>
+      <div class="res-filters fade-in">
+        <select id="rf-stage"><option value="">ALL STAGES</option>
+          ${stages.map(st => `<option value="${st.id}">STAGE ${st.num} — ${st.name}</option>`).join("")}</select>
+        <select id="rf-level"><option value="">ALL LEVELS</option>
+          <option value="beginner">BEGINNER</option><option value="intermediate">INTERMEDIATE</option><option value="advanced">ADVANCED</option></select>
+        <select id="rf-official"><option value="">OFFICIAL + COMMUNITY</option>
+          <option value="official">OFFICIAL ONLY</option><option value="community">COMMUNITY ONLY</option></select>
+        <input id="rf-q" type="text" placeholder="search…">
+      </div>
+      <div class="res-grid fade-in" id="rf-out"></div>`;
+
+    const out = document.getElementById("rf-out");
+    function stageIdsOf(r) {
+      const ids = new Set();
+      (r.relatedModules || []).forEach(mid => { if (stageOfMod[mid]) ids.add(stageOfMod[mid].id); });
+      (r.relatedSprints || []).forEach(sid => { if (stageOfSprint[sid]) ids.add(stageOfSprint[sid].id); });
+      return ids;
+    }
+    function draw() {
+      const stv = document.getElementById("rf-stage").value;
+      const lv = document.getElementById("rf-level").value;
+      const of = document.getElementById("rf-official").value;
+      const q = document.getElementById("rf-q").value.trim().toLowerCase();
+      const rows = REGISTRY.filter(r =>
+        (!stv || stageIdsOf(r).has(stv)) &&
+        (!lv || r.level === lv) &&
+        (!of || (of === "official") === !!r.official) &&
+        (!q || (r.title + " " + (r.whyUseful || "") + " " + (r.topics || []).join(" ") + " " + r.publisher).toLowerCase().includes(q))
+      );
+      out.innerHTML = rows.length ? rows.map(r => `
+        <a class="res-card" href="${r.url}" target="_blank" rel="noopener">
+          <span class="res-type ${r.official ? "" : "video"}">${r.official ? "OFFICIAL" : "COMMUNITY"}</span>
+          <h5>${r.title}</h5><p>${r.whyUseful || ""}</p>
+          ${(r.warnings && r.warnings.length) ? `<p class="res-warn">⚠ ${r.warnings[0]}</p>` : ""}
+          <div class="res-src">→ ${r.publisher} · ${r.category} · checked ${r.dateChecked}${r.license ? " · " + r.license : ""}</div>
+        </a>`).join("") : `<p class="dim">No resources match. Loosen a filter.</p>`;
+    }
+    ["rf-stage", "rf-level", "rf-official"].forEach(id => document.getElementById(id).addEventListener("change", draw));
+    document.getElementById("rf-q").addEventListener("input", draw);
+    draw();
+  }
+
+  function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+
+  function renderNotFound(kind, id) {
+    viewport.innerHTML = `
+      <div class="lesson-shell fade-in">
+        <div class="lesson-head">
+          <div class="kicker">404 · SIGNAL LOST</div>
+          <h1>NO ${esc(kind).toUpperCase()} MATCHES "${esc(id)}"</h1>
+          <p class="dim" style="margin-top:10px">This link points at a ${esc(kind)} id that doesn't exist. If you typed the address, check the spelling. If you clicked a link inside the site, that's a content bug — the id in the link is wrong.</p>
+        </div>
+        <div class="lesson-nav" style="margin-top:28px">
+          <a class="btn btn-primary" href="#/">◀ BACK TO MISSION BRIEFING</a>
+        </div>
       </div>`;
   }
 
   function renderModule(modId) {
     const m = MODULES.find(x => x.id === modId);
-    if (!m) return renderHome();
+    if (!m) return renderNotFound("module", modId);
+    const st = stageOfMod[m.id];
+    const oi = ORDERED_MODULES.indexOf(m);
+    const prevM = ORDERED_MODULES[oi - 1], nextM = ORDERED_MODULES[oi + 1];
+    const prereqChips = (m.prereqs || []).map(pid => {
+      const pm = MODULES.find(x => x.id === pid);
+      return pm ? `<a class="prereq-chip ${modProgress(pm).d === modProgress(pm).t ? "met" : ""}" href="#/mod/${pm.id}">${pm.code}</a>` : "";
+    }).filter(Boolean).join("");
     viewport.innerHTML = `
-      <div class="crumb"><a href="#/">HOME</a> / ${m.code}</div>
+      <div class="crumb"><a href="#/">HOME</a> / ${st ? `STAGE ${st.num}` : ""} / ${m.code}</div>
       <div class="mod-head fade-in">
         <div class="mod-num">${m.num}</div>
-        <h1>${m.title}</h1>
+        <h1>${m.title}${m.optional ? ` <span class="opt-flag big">OPTIONAL BRANCH</span>` : ""}</h1>
         <p class="mod-obj"><b>MISSION OBJECTIVE:</b> ${m.objective}</p>
+        <div class="pos-strip">
+          ${st ? `<span class="sm-item">◈ STAGE ${st.num} — ${st.name}</span>` : ""}
+          ${m.timeEst ? `<span class="sm-item">⏱ ${m.timeEst}</span>` : ""}
+          ${prereqChips ? `<span class="sm-item">ASSUMES: ${prereqChips}</span>` : `<span class="sm-item">ASSUMES: NOTHING — START HERE</span>`}
+        </div>
       </div>
       <div class="lesson-list fade-in">
         ${m.lessons.map((l, i) => `
@@ -159,21 +340,24 @@
         const rel = SPRINTS.filter(s => (s.prereqs || []).includes(m.id));
         return rel.length ? `
           <div class="section-head fade-in"><h2>Apply it</h2><div class="rule"></div><span class="tag">SHIPPING SPRINTS</span></div>
-          <div class="lab-strip fade-in">
-            ${rel.map(s => `<a class="lab-chip" href="#/sprint/${s.id}"><div class="lab-code">${s.code} · ${sprintShipped(s) ? "◉ SHIPPED" : s.timeTotal}</div><h4>${s.title}</h4><p style="font-size:11px;margin-top:4px">${s.desc}</p></a>`).join("")}
-          </div>` : "";
-      })()}`;
+          <div class="lab-strip fade-in">${rel.map(sprintChip).join("")}</div>` : "";
+      })()}
+      <div class="lesson-nav fade-in">
+        ${prevM ? `<a class="btn btn-ghost" href="#/mod/${prevM.id}">◀ ${prevM.code}</a>` : `<a class="btn btn-ghost" href="#/">◀ HOME</a>`}
+        ${nextM ? `<a class="btn btn-primary" href="#/mod/${nextM.id}">NEXT: ${nextM.code} ▶</a>` : ""}
+      </div>`;
   }
 
   const RES_TYPE_CLASS = { video: "video", course: "course" };
   function renderLesson(modId, lessonId) {
     const m = MODULES.find(x => x.id === modId);
-    const l = m && m.lessons.find(x => x.id === lessonId);
-    if (!l) return renderHome();
+    if (!m) return renderNotFound("module", modId);
+    const l = m.lessons.find(x => x.id === lessonId);
+    if (!l) return renderNotFound("lesson", lessonId);
     const idx = m.lessons.indexOf(l);
     const prev = m.lessons[idx - 1];
     const next = m.lessons[idx + 1];
-    const nextMod = MODULES[MODULES.indexOf(m) + 1];
+    const nextMod = ORDERED_MODULES[ORDERED_MODULES.indexOf(m) + 1];
     const isDone = done.has(l.id);
 
     viewport.innerHTML = `
@@ -199,7 +383,7 @@
           <ul class="proof-list">
             ${l.proof.map((p, i) => {
               const pid = l.id + ":" + i;
-              return `<li><div class="proof-item ${proofs.has(pid) ? "checked" : ""}" data-proof="${pid}">
+              return `<li><div class="proof-item ${proofs.has(pid) ? "checked" : ""}" data-proof="${pid}" role="checkbox" tabindex="0" aria-checked="${proofs.has(pid)}">
                 <span class="box">${proofs.has(pid) ? "✓" : ""}</span><span class="txt">${p}</span>
               </div></li>`;
             }).join("")}
@@ -237,12 +421,11 @@
       </div>`;
 
     viewport.querySelectorAll(".proof-item").forEach(item => {
-      item.addEventListener("click", () => {
+      bindCheckbox(item, () => {
         const pid = item.dataset.proof;
         if (proofs.has(pid)) proofs.delete(pid); else proofs.add(pid);
         saveSet(PROOF_KEY, proofs);
-        item.classList.toggle("checked", proofs.has(pid));
-        item.querySelector(".box").textContent = proofs.has(pid) ? "✓" : "";
+        setChecked(item, proofs.has(pid));
       });
     });
 
@@ -255,9 +438,10 @@
 
   function renderSprint(sprintId) {
     const s = SPRINTS.find(x => x.id === sprintId);
-    if (!s) return renderHome();
-    const idx = SPRINTS.indexOf(s);
-    const nextS = SPRINTS[idx + 1];
+    if (!s) return renderNotFound("sprint", sprintId);
+    const oi = ORDERED_SPRINTS.indexOf(s);
+    const nextS = ORDERED_SPRINTS[oi + 1];
+    const st = stageOfSprint[s.id];
     const shipId = s.id + ":shipped";
     const isShipped = sprintChecks.has(shipId);
     const prereqLinks = (s.prereqs || []).map(pid => {
@@ -267,20 +451,21 @@
 
     function chk(cid, txt) {
       const on = sprintChecks.has(cid);
-      return `<div class="proof-item ${on ? "checked" : ""}" data-sprint-check="${cid}">
+      return `<div class="proof-item ${on ? "checked" : ""}" data-sprint-check="${cid}" role="checkbox" tabindex="0" aria-checked="${on}">
         <span class="box">${on ? "✓" : ""}</span><span class="txt">CHECKPOINT: ${txt}</span></div>`;
     }
 
     viewport.innerHTML = `
-      <div class="crumb"><a href="#/">HOME</a> / ${s.code}</div>
+      <div class="crumb"><a href="#/">HOME</a> / <a href="#/sprints">SPRINTS</a> / ${s.code}</div>
       <div class="sprint-shell">
         <div class="lesson-head fade-in">
-          <div class="kicker">${s.code} · SHIPPING SPRINT${s.mock ? `<span class="mock-badge">MOCK DATA — NO CREDENTIALS NEEDED</span>` : ""}</div>
+          <div class="kicker">${s.code} · SHIPPING SPRINT${st ? ` · STAGE ${st.num}` : ""}${s.mock ? `<span class="mock-badge">MOCK DATA — NO CREDENTIALS NEEDED</span>` : ""}</div>
           <h1>${s.title}</h1>
           <p class="dim" style="margin-top:10px">${s.ships}</p>
           <div class="sprint-meta">
             <span class="sm-item">⏱ ${s.timeTotal}</span>
             <span class="sm-item ${isShipped ? "shipped" : ""}">${isShipped ? "◉ SHIPPED" : "○ NOT SHIPPED"}</span>
+            ${metaChips(s)}
             ${prereqLinks ? `<span class="sm-item">PREREQS: ${prereqLinks}</span>` : ""}
           </div>
         </div>
@@ -324,6 +509,10 @@
           <div class="phase-label proof">✓ TEST IT — reality is the judge</div>
           <div>${s.tests}</div>
 
+          ${s.troubleshoot ? `
+          <div class="phase-label proof">⚠ TROUBLESHOOT — when it breaks</div>
+          <div>${s.troubleshoot}</div>` : ""}
+
           <div class="phase-label build">▸ SHIP IT</div>
           <div>${s.ship}</div>
           <div class="ship-bar">
@@ -337,20 +526,30 @@
           <ul>${s.improve.map(x => `<li>${x}</li>`).join("")}</ul>
           <div class="pattern-line"><b>PATTERN BANKED:</b> ${s.pattern}</div>
 
+          ${(s.resources && s.resources.length) ? `
+          <div class="phase-label resources">⌕ RESOURCES — verified for this build</div>
+          <div class="res-grid">
+            ${s.resources.map(r => `
+              <a class="res-card" href="${r.url}" target="_blank" rel="noopener">
+                <span class="res-type ${r.official ? "" : "video"}">${r.official ? "OFFICIAL" : "COMMUNITY"}</span>
+                <h5>${r.title}</h5><p>${r.desc}</p>
+                <div class="res-src">→ ${r.src}${r.checked ? " · checked " + r.checked : ""}</div>
+              </a>`).join("")}
+          </div>` : ""}
+
           <div class="lesson-nav">
-            <a class="btn btn-ghost" href="#/">◀ HOME</a>
+            <a class="btn btn-ghost" href="#/sprints">◀ ALL SPRINTS</a>
             ${nextS ? `<a class="btn btn-primary" href="#/sprint/${nextS.id}">NEXT SPRINT: ${nextS.code} ▶</a>` : `<a class="btn btn-primary" href="#/lab/pipeline">TO THE PIPELINE ▶</a>`}
           </div>
         </div>
       </div>`;
 
     viewport.querySelectorAll("[data-sprint-check]").forEach(item => {
-      item.addEventListener("click", () => {
+      bindCheckbox(item, () => {
         const cid = item.dataset.sprintCheck;
         if (sprintChecks.has(cid)) sprintChecks.delete(cid); else sprintChecks.add(cid);
         saveSet(SPRINT_KEY, sprintChecks);
-        item.classList.toggle("checked", sprintChecks.has(cid));
-        item.querySelector(".box").textContent = sprintChecks.has(cid) ? "✓" : "";
+        setChecked(item, sprintChecks.has(cid));
       });
     });
     viewport.querySelector("#ship-btn").addEventListener("click", () => {
@@ -362,12 +561,27 @@
 
   function renderLab(labId) {
     const lab = LABS.find(x => x.id === labId);
-    if (!lab || !LabRenderers[labId]) return renderHome();
-    viewport.innerHTML = `<div class="crumb"><a href="#/">HOME</a> / ${lab.code}</div><div class="lab-shell fade-in" id="lab-root"></div>`;
+    if (!lab || !LabRenderers[labId]) return renderNotFound("ops tool", labId);
+    viewport.innerHTML = `<div class="crumb"><a href="#/">HOME</a> / ${lab.code}</div>
+      ${lab.retired ? `<div class="callout danger fade-in" style="margin-bottom:18px"><span class="co-label">DEPRECATED</span>
+      This simulator is retired — it only illustrates what <a href="#/sprint/agent-team">SPR-04 — Agent Project Team</a> has you actually build. It stays reachable for old links.</div>` : ""}
+      <div class="lab-shell fade-in" id="lab-root"></div>`;
     LabRenderers[labId](document.getElementById("lab-root"));
   }
 
   /* ---------- widgets ---------- */
+  function setChecked(item, on) {
+    item.classList.toggle("checked", on);
+    item.setAttribute("aria-checked", on);
+    item.querySelector(".box").textContent = on ? "✓" : "";
+  }
+  function bindCheckbox(item, toggle) {
+    item.addEventListener("click", toggle);
+    item.addEventListener("keydown", e => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); }
+    });
+  }
+
   function enhanceCodeBlocks() {
     viewport.querySelectorAll(".code-wrap").forEach(wrap => {
       const title = wrap.querySelector(".code-title");
