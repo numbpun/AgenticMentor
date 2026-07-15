@@ -19,23 +19,28 @@ objects whose fields are HTML strings inside template literals, loaded via `<scr
 
 ## Current status
 
-**Done:** Step 0 (orientation, branch hygiene: Phase 2 committed as 1793447, this branch
-fast-forwarded onto it). Plan approved by the user. Scaffolding docs created. **Item A
-complete** (commits a4ba8fe, c6a8bf0, +A3): m13l1 OAuth walkthrough, m10l1 LLM-as-judge
-worked example, m9l2 cost-cap worked example; m9l1/m9l3/m10l1/m13l1 got PRACTICE DRILL +
-KNOWLEDGE CHECK, so item B's Haiku agents must SKIP lessons m9l1–l3, m10l1, m13l1.
-Browser-verified, zero console errors. `?v=7`.
+**Done (see PHASE3_STATE.md for detail):** Items A (content gaps), B (all 34 legacy
+lessons carry drill + check; Haiku drills were rejected for BUILD-duplication and redone
+by Sonnet — precedent: drill design needs judgment), D+E+F (golden path + compound fields
++ #/portfolio + #/certificate; renderer support for G's spec/evaluate/verified shipped
+here), H (m25 Stage 1, m26 Stage 4 optional, in mod-methods.js). Commits through 1cc441d.
+`?v=9`. All browser-verified, zero console errors.
 
-**In progress:** nothing.
+**In progress:** five background drafting agents (their outputs are draft files only):
+G batch 1/2/3 → docs/phase3-drafts/g-spr01-14.md / g-spr15-19.md / g-spr20-29.md;
+C starters → scratchpad agentic-mentor-starters/ (outside repo);
+I videos → docs/phase3-drafts/i-videos.md.
 
-**THE EXACT NEXT STEP:** write `docs/specs/b-legacy-drills.md` — the rigid template +
-two worked examples for adding one PRACTICE DRILL + one KNOWLEDGE CHECK callout to every
-remaining legacy lesson (m1–m8 all lessons, m10l2, m11 all, m12 all, m13l2, m14 all).
-Then launch 3 Haiku subagents (ranges m1–m4 / m5–m8 / m10–m14) that write ONLY to
-`docs/phase3-drafts/b-<range>.md` (never data.js), review each block for tone drift,
-splice accepted blocks into data.js by hand, node --check, one commit per range.
-After that, follow the work-item order in `docs/PHASE3_PLAN.md`:
-B → H → D → E → F → G → C → I → final QA → PR.
+**THE EXACT NEXT STEP:** review the three g-*.md drafts (reject vague spec criteria),
+then merge with the scripted splice (scratchpad merge-g.js <repoRoot> <drafts...> —
+inserts spec+evaluate before each sprint's ship field), node --check all sprint files,
+browser-verify a sample sprint page shows SPEC + EVALUATE + MARK AS VERIFIED, commit.
+Then: C (execute each starter's happy path yourself; reject-and-redo failures; create
+public repo numbpun/agentic-mentor-starters via gh, push, link from the 5 sprints'
+starter sections + registry entries + D20). Then: I (embed only verified videos +
+registry). Then final QA (route sweep incl. #/portfolio #/certificate, 375px, ?v bump)
+and PR to main. If a background agent died, relaunch it fresh with the same prompt
+recorded in the transcript rather than resuming.
 
 Progress per item is tracked with checkboxes in `docs/PHASE3_STATE.md` — trust that file
 over this paragraph if they ever disagree.
