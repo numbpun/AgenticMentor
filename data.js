@@ -1123,7 +1123,13 @@ FINISH    or ESCALATE to a human         <- the exit that saves you</pre></div>
 <tr><td>Silently destroys work</td><td>No checkpoints</td><td>Snapshot before writes; keep the last good state</td></tr>
 </table>
 <div class="callout intel"><span class="co-label">OPERATOR INSIGHT</span>
-Claude Code is a professionally engineered loop — plan mode is the approval point, tests are the evaluator, permission prompts are capability boundaries. You've been INSIDE a loop design this whole course. Now you learn to build them.</div>`,
+Claude Code is a professionally engineered loop — plan mode is the approval point, tests are the evaluator, permission prompts are capability boundaries. You've been INSIDE a loop design this whole course. Now you learn to build them.</div>
+<div class="callout"><span class="co-label">PRACTICE DRILL</span>
+Break a loop on purpose: give a session a deliberately vague goal ("improve the code") with no done-condition, and watch which row of the failure table it lands in. Then re-run the same task with an executable condition ("npm test passes"). Same model, different loop — that difference is this module.</div>
+<div class="callout"><span class="co-label">KNOWLEDGE CHECK</span>
+Q1: "The model says it's done" vs "the tests pass" — which is a completion condition, and why? <span class="dim">The tests: the verdict lives in code outside the model. Self-assessment is hope, not a condition.</span>
+Q2: An agent keeps repairing the wrong thing. Which loop junction is broken? <span class="dim">OBSERVE — it's repairing against assumptions or summaries instead of captured raw failure output.</span>
+Q3: Name the two exits every loop needs. <span class="dim">FINISH (condition met) and ESCALATE (budget/ambiguity → human). A loop with only FINISH runs away.</span></div>`,
       build: {
         title: "Dissect a loop you already run",
         time: "EST. 15 MIN",
@@ -1168,7 +1174,53 @@ VERDICT:     [where would this loop have failed on a harder task?]</pre></div>
 <h3>3. Escalation — the human exit</h3>
 <p>Every loop needs a defined "I need a human" path, triggered by: budget exhausted, repeated identical failure, ambiguous goal discovered mid-run, or a decision above its authority (spending, deleting, sending). Escalation is not failure — <em>silent</em> failure is failure. The report matters: state, what was tried, the specific question that needs answering.</p>
 <div class="callout danger"><span class="co-label">THE ANTI-PATTERN</span>
-"Just retry with a better prompt" as the only failure strategy. Retries without changed inputs re-roll the dice. If observation hasn't changed, the retry burns budget for the same result — escalate instead.</div>`,
+"Just retry with a better prompt" as the only failure strategy. Retries without changed inputs re-roll the dice. If observation hasn't changed, the retry burns budget for the same result — escalate instead.</div>
+<h3>Worked example — the meter, the stop, the report</h3>
+<p>All three systems in one loop wrapper. Vanilla Node, no packages, provider-neutral: every model API returns a usage block with token counts — read yours.</p>
+<div class="code-wrap"><div class="code-title">budget-loop.js — the shape to steal</div>
+<pre>const fs = require("fs");
+
+const BUDGET = { tokens: 50000, attempts: 3 };   // the meter
+let spent = 0, attempt = 0;
+
+function checkpoint(state) {                     // last good state
+  fs.writeFileSync("checkpoint.json", JSON.stringify(state));
+}
+
+function escalate(reason, state) {               // the human exit
+  const report = [
+    "ESCALATION: " + reason,
+    "spent: " + spent + " tokens, attempt " + attempt,
+    "last good state: checkpoint.json",
+    "question for the human: " + state.question
+  ].join("\n");
+  fs.writeFileSync("ESCALATION.md", report);
+  console.log(report);
+  process.exit(0);   // abort by design = clean exit, not a crash
+}
+
+while (true) {
+  if (attempt &gt;= BUDGET.attempts)
+    escalate("attempt budget exhausted", state);
+  attempt++;
+
+  const est = estimateNextCall();     // prompt tokens + max output
+  if (spent + est &gt; BUDGET.tokens)    // pre-flight, not post-hoc
+    escalate("token budget would be exceeded", state);
+
+  const res = callModel(prompt);      // your provider call here
+  spent += res.usage.total_tokens;    // read YOUR usage block
+
+  checkpoint(res.state);              // progress survives a kill
+  if (doneCheck(res)) break;          // the verdict is CODE's (m9l1)
+}</pre></div>
+<p>Three calls the design makes: the budget is checked <strong>before</strong> each call using an estimate, because post-hoc counting notices the overrun after you've paid for it; an abort is a clean <strong>exit with a report</strong>, because stopping on budget is the contract working, not a failure; and the escalation report is this lesson's escalation section made executable — reason, spend, attempts, last good state, and the question that needs a human.</p>
+<div class="callout"><span class="co-label">PRACTICE DRILL</span>
+Wire this shape around any scripted model call you have (SPR-02's loop is perfect). Set BUDGET.tokens to something absurd like 500 and run a real task: the loop must abort BEFORE the second call with a readable ESCALATION.md. If the abort message doesn't tell you what to do next, fix the report, not the budget.</div>
+<div class="callout"><span class="co-label">KNOWLEDGE CHECK</span>
+Q1: Why check the budget before the call instead of after? <span class="dim">After the call the tokens are already bought. Pre-flight estimates keep the cap a cap instead of a receipt.</span>
+Q2: Why is a budget abort a clean exit rather than an error? <span class="dim">The loop's contract includes "stop on budget with a report" — honoring the contract is correct behavior. Reserve failure exits for actual crashes so automation around the loop stays sane.</span>
+Q3: Where does the last good state live, and why write it every iteration? <span class="dim">checkpoint.json, written after each step — so a kill, crash, or abort resumes or rolls back instead of starting over.</span></div>`,
       build: {
         title: "Add budgets + escalation to a real loop",
         time: "EST. 20 MIN",
@@ -1216,7 +1268,13 @@ VERDICT:     [where would this loop have failed on a harder task?]</pre></div>
 <li><strong>Trust</strong> — for client work (MOD-08), "here's the full trace of what the automation did" is the difference between selling magic and selling engineering. Magic breaks; engineering bills monthly.</li>
 </ul>
 <div class="callout"><span class="co-label">REDACTION RULE</span>
-Traces capture tool inputs/outputs — which may include secrets and personal data. Redact values at write time (log "ANTHROPIC_API_KEY=[redacted]"), because logs outlive intentions and get pasted into bug reports.</div>`,
+Traces capture tool inputs/outputs — which may include secrets and personal data. Redact values at write time (log "ANTHROPIC_API_KEY=[redacted]"), because logs outlive intentions and get pasted into bug reports.</div>
+<div class="callout"><span class="co-label">PRACTICE DRILL</span>
+Inject a fake secret into a tool output ("API_KEY=sk-test-123") and run your tracing step. If the key survives into trace.md, fix redaction at WRITE time — scrubbing it later means it already hit disk once.</div>
+<div class="callout"><span class="co-label">KNOWLEDGE CHECK</span>
+Q1: Output is wrong. What does the trace give you that a re-run doesn't? <span class="dim">WHERE the loop went wrong — bad plan vs bad observation vs bad repair — instead of a fresh roll of the dice.</span>
+Q2: Why redact at write time instead of before sharing? <span class="dim">Logs outlive intentions — they get committed and pasted into bug reports. A secret that never hits disk can't leak from it.</span>
+Q3: What do ten traces show that one can't? <span class="dim">Patterns in aggregate — "iteration 1 always wastes time re-reading files" is a fixable design flaw invisible in a single run.</span></div>`,
       build: {
         title: "Trace one real mission end to end",
         time: "EST. 15 MIN",

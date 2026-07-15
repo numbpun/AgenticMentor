@@ -8,7 +8,7 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` landed (committed) · no
 - [x] **0. Scaffolding** — PHASE3_PLAN.md, PHASE3_STATE.md, PHASE3_HANDOFF.md created.
 - [x] **A1. m13 OAuth walkthrough** — spec: docs/specs/a-content-gaps.md · 3 URLs verified 2026-07-14, registered
 - [x] **A2. m10 LLM-as-judge worked example** — m10l1: rubric → judge prompt → scored run w/ disagreement → 20-label validation; biases named; drill + check; no new URLs
-- [ ] **A3. m9 cost-cap worked example** — same spec file
+- [x] **A3. m9 cost-cap worked example** — m9l2 budget-loop.js (pre-flight check, clean abort, escalation report); m9l1 + m9l3 also gained drill + check (m9 excluded from item B). All of item A browser-verified, zero console errors.
 - [ ] **B. Legacy drills m1–m14** — spec: docs/specs/b-legacy-drills.md
   - [ ] B1 range m1–m4 drafted / reviewed / merged
   - [ ] B2 range m5–m8 drafted / reviewed / merged
@@ -41,4 +41,5 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` landed (committed) · no
 |---|---|---|
 | 1 | 35a9bb0 | Scaffolding docs |
 | 2 | a4ba8fe | A1: m13l1 OAuth walkthrough + spec A + registry, ?v=7 |
-| 3 | (this) | A2: m10l1 worked LLM-as-judge example |
+| 3 | c6a8bf0 | A2: m10l1 worked LLM-as-judge example |
+| 4 | (this) | A3: m9 cost-cap example + m9l1/m9l3 drills |
