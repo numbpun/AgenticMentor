@@ -205,3 +205,19 @@ RESOURCES.push(
     topics: [], relatedModules: ["m14"], relatedSprints: [],
     level: "intermediate", whyUseful: "Mechanics: forks, branches, draft PRs, review flow.", dateChecked: "2026-07-11" }
 );
+
+/* Phase 3 additions — every URL WebFetch-verified on the dateChecked shown. */
+RESOURCES.push(
+  { id: "oauth-gmail-quickstart-node", title: "Gmail API quickstart (Node.js)", url: "https://developers.google.com/gmail/api/quickstart/nodejs",
+    category: "official-docs", publisher: "developers.google.com", official: true,
+    topics: ["integrations", "oauth"], relatedModules: ["m13"], relatedSprints: ["inbox-intel"],
+    level: "beginner", whyUseful: "Working console-to-first-call OAuth flow; the m13l1 walkthrough follows it step for step.", dateChecked: "2026-07-14" },
+  { id: "oauth-google-oauth2-overview", title: "Google OAuth 2.0 overview", url: "https://developers.google.com/identity/protocols/oauth2",
+    category: "official-docs", publisher: "developers.google.com", official: true,
+    topics: ["integrations", "oauth"], relatedModules: ["m13"], relatedSprints: ["inbox-intel", "day-planner"],
+    level: "intermediate", whyUseful: "Token lifetimes and flows — documents the 7-day Testing-status refresh-token expiry taught in m13l1.", dateChecked: "2026-07-14" },
+  { id: "oauth-gmail-api-scopes", title: "Gmail API scopes reference", url: "https://developers.google.com/gmail/api/auth/scopes",
+    category: "official-docs", publisher: "developers.google.com", official: true,
+    topics: ["integrations", "oauth"], relatedModules: ["m13"], relatedSprints: ["inbox-intel"],
+    level: "intermediate", whyUseful: "Scope strings and sensitivity classes — gmail.readonly is a restricted scope; source for m13l1's gotcha.", dateChecked: "2026-07-14" }
+);
