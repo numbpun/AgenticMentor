@@ -68,14 +68,13 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` landed (committed) · no
 - [x] **Docs current** — CURRENT_CURRICULUM · CURRENT_PROJECTS · DECISIONS (D20–D24) ·
   KNOWN_ISSUES (items 3+4 closed; new honest items 4b/6b/6c) · RESOURCE_REGISTRY_STATUS
   (Phase 3 batch documented incl. the weak-verification video class).
-- [~] **PR opened to main** — BLOCKED on a user decision: the site repo has NO git remote,
-  and pushing it to a new GitHub repo was (correctly) denied by the permission system —
-  only the starters repo was user-approved for publishing. Everything is staged: the PR
-  body is ready at docs/PHASE3_PR_BODY.md; once the user names/creates a remote, the PR is:
-  `git remote add origin <URL> && git push -u origin main claude/pensive-albattani-56a877 &&
-  gh pr create --base main --head claude/pensive-albattani-56a877 -t "Phase 3" -F docs/PHASE3_PR_BODY.md`.
-  Alternative if the repo should stay local: review the branch and merge with
-  `git merge --no-ff claude/pensive-albattani-56a877` from main.
+- [x] **PR opened to main** — user approved publishing 2026-07-16: public repo
+  github.com/numbpun/AgenticMentor created, main + branch pushed, PR #1 open
+  (https://github.com/numbpun/AgenticMentor/pull/1, body = docs/PHASE3_PR_BODY.md).
+- [x] **GitHub Pages live** — https://numbpun.github.io/AgenticMentor/ (HTTP 200,
+  legacy build from main branch root). NOTE: Pages serves MAIN, which is the
+  pre-Phase-2/3 site until PR #1 merges — merging the PR updates the live site
+  automatically (no build step; D11's ?v bump is already in the branch at v=12).
 
 ## Commit log
 
