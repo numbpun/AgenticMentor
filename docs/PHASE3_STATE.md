@@ -60,9 +60,15 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` landed (committed) · no
   added 2 fully-verified official courses (DeepLearning.AI spec-driven → m25l1; LangChain
   Academy LangGraph → m26l1). 9 placements + 10 registry entries (135 total). Record:
   docs/phase3-drafts/i-videos.md. Browser-verified, zero console errors. ?v=12.
-- [ ] **Final QA** — node --check all · route sweep clean · 375px clean · ?v bumped (current: 6)
-- [ ] **Docs current** — CURRENT_CURRICULUM · CURRENT_PROJECTS · DECISIONS (D20–D24) · KNOWN_ISSUES · RESOURCE_REGISTRY_STATUS
-- [ ] **PR opened to main**
+- [x] **Final QA** — node --check clean on all 11 JS files · full route sweep green
+  (26 modules / 65 lessons / 29 sprints / 3 labs + retired / #/sprints /resources
+  /portfolio /certificate / 404 / home golden strip) · zero console errors/warnings ·
+  375px: no horizontal scroll on home/sprint/lesson/portfolio/certificate/index · ?v=12 ·
+  home screenshot captured.
+- [x] **Docs current** — CURRENT_CURRICULUM · CURRENT_PROJECTS · DECISIONS (D20–D24) ·
+  KNOWN_ISSUES (items 3+4 closed; new honest items 4b/6b/6c) · RESOURCE_REGISTRY_STATUS
+  (Phase 3 batch documented incl. the weak-verification video class).
+- [~] **PR opened to main** — in progress
 
 ## Commit log
 

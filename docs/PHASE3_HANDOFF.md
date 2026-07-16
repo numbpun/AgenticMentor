@@ -19,28 +19,24 @@ objects whose fields are HTML strings inside template literals, loaded via `<scr
 
 ## Current status
 
-**Done (see PHASE3_STATE.md for detail):** Items A (content gaps), B (all 34 legacy
-lessons carry drill + check; Haiku drills were rejected for BUILD-duplication and redone
-by Sonnet — precedent: drill design needs judgment), D+E+F (golden path + compound fields
-+ #/portfolio + #/certificate; renderer support for G's spec/evaluate/verified shipped
-here), H (m25 Stage 1, m26 Stage 4 optional, in mod-methods.js). Commits through 1cc441d.
-`?v=9`. All browser-verified, zero console errors.
+**PHASE 3 IS COMPLETE.** All work items (A, B, C, D, E, F, G, H, I) landed, QA'd, and
+committed — full detail with honest per-item state in `docs/PHASE3_STATE.md`. Final
+state: 26 modules / 65 lessons / 29 sprints (each with SPEC + EVALUATE + verify flag),
+golden path + portfolio + two-tier certificate live, starter monorepo public at
+github.com/numbpun/agentic-mentor-starters, 135 registry entries, `?v=12`, full route
+sweep green, zero console errors, 375px clean.
 
-**In progress:** five background drafting agents (their outputs are draft files only):
-G batch 1/2/3 → docs/phase3-drafts/g-spr01-14.md / g-spr15-19.md / g-spr20-29.md;
-C starters → scratchpad agentic-mentor-starters/ (outside repo);
-I videos → docs/phase3-drafts/i-videos.md.
+**THE EXACT NEXT STEP (for any future agent):** nothing is mid-flight. Future work
+starts a NEW phase: read docs/PHASE3_STATE.md ("Known remaining" = KNOWN_ISSUES.md
+items 1, 2, 4b), write a new plan + specs, branch off wherever the Phase 3 PR merged.
+The top open item remains: no sprint has been executed end-to-end by a real learner —
+timebox validation is human work, not agent work.
 
-**THE EXACT NEXT STEP:** review the three g-*.md drafts (reject vague spec criteria),
-then merge with the scripted splice (scratchpad merge-g.js <repoRoot> <drafts...> —
-inserts spec+evaluate before each sprint's ship field), node --check all sprint files,
-browser-verify a sample sprint page shows SPEC + EVALUATE + MARK AS VERIFIED, commit.
-Then: C (execute each starter's happy path yourself; reject-and-redo failures; create
-public repo numbpun/agentic-mentor-starters via gh, push, link from the 5 sprints'
-starter sections + registry entries + D20). Then: I (embed only verified videos +
-registry). Then final QA (route sweep incl. #/portfolio #/certificate, 375px, ?v bump)
-and PR to main. If a background agent died, relaunch it fresh with the same prompt
-recorded in the transcript rather than resuming.
+**Session-limit lesson recorded for future phases:** background subagents can die on
+account session limits mid-task. This phase lost 4 agents at once; recovery was:
+check their output files for completeness (two G drafts were complete on disk, the
+others partial/absent), validate section-by-section, and have the orchestrator finish
+remaining work directly rather than relaunching into the same limit.
 
 Progress per item is tracked with checkboxes in `docs/PHASE3_STATE.md` — trust that file
 over this paragraph if they ever disagree.

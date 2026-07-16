@@ -1,11 +1,27 @@
-# RESOURCE REGISTRY STATUS — Phase 2 verification (2026-07-11)
+# RESOURCE REGISTRY STATUS — Phase 2 verification (2026-07-11) + Phase 3 batch (2026-07-14)
 
 Method: every distinct URL in the curriculum was checked. Legacy lesson links (below)
 were verified by HTTP status (following redirects) plus a relevance review against the
 lesson that cites them; topic-critical links (Hermes, OpenClaw, Ollama, F5-TTS licenses)
 were additionally content-verified via full fetches. New Phase 2 content (mod-*.js,
 sprint resources) embedded only URLs verified the same day; each entry carries
-dateChecked. Registry size: see RESOURCES at runtime (#/resources page).
+dateChecked. Registry size: see RESOURCES at runtime (#/resources page) — 135 after Phase 3.
+
+## Phase 3 batch (2026-07-14) — 16 new URLs, all content-verified same day
+
+- Google OAuth set (m13l1): gmail quickstart-nodejs, identity/protocols/oauth2 (7-day
+  Testing expiry confirmed on-page), gmail api/auth/scopes (readonly = restricted class
+  confirmed).
+- Frameworks set (m26): docs.langchain.com langchain/langgraph overview + persistence +
+  retrieval, github langgraph, developers.llamaindex.ai framework + understanding/rag,
+  github llama_index. NOTE: both vendors moved doc domains mid-2026 — old URLs redirect;
+  registry warnings capture this. Expect drift here first.
+- Starters: github.com/numbpun/agentic-mentor-starters (ours; fetch-confirmed public).
+- Courses: DeepLearning.AI spec-driven (free audit confirmed), LangChain Academy
+  intro-to-langgraph (free confirmed).
+- Videos (8 YouTube IDs): verified by URL fetch — page exists + title on-topic. Channel
+  attribution NOT scrape-verifiable; all flagged official:false with an explicit warning.
+  This is the weakest verification class in the registry, by design disclosure.
 
 ## Legacy lesson URLs (data.js, m1–m14)
 
