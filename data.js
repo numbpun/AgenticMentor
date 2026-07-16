@@ -61,7 +61,8 @@ Do NOT change anything yet. Cite file paths for every claim.</pre></div>
       resources: [
         { type: "article", title: "Building Effective Agents", desc: "Anthropic's canonical guide — workflows vs agents, when to use which pattern.", url: "https://www.anthropic.com/engineering/building-effective-agents", src: "anthropic.com" },
         { type: "course", title: "Claude Code 101", desc: "Free official course: the Explore → Plan → Code → Commit workflow, hands-on.", url: "https://anthropic.skilljar.com/claude-code-101", src: "anthropic.skilljar.com" },
-        { type: "docs", title: "Claude Code Best Practices", desc: "The official playbook for agentic coding, from Anthropic's own teams.", url: "https://code.claude.com/docs/en/best-practices", src: "code.claude.com" }
+        { type: "docs", title: "Claude Code Best Practices", desc: "The official playbook for agentic coding, from Anthropic's own teams.", url: "https://code.claude.com/docs/en/best-practices", src: "code.claude.com" },
+        { type: "video", title: "Building an AI Agent From Scratch in Python", desc: "Watch the loop get built one primitive at a time — companion viewing for this lesson. (Community video; verified by link 2026-07-14.)", url: "https://www.youtube.com/watch?v=oUBgqzcV1qw", src: "youtube.com" }
       ]
     },
     {
@@ -926,7 +927,8 @@ Q3: What's the T-minus sequence and how much time for each phase? <span class="d
       ],
       resources: [
         { type: "docs", title: "Claude Code best practices", desc: "Workflow patterns that keep long agent sessions productive.", url: "https://code.claude.com/docs/en/best-practices", src: "code.claude.com" },
-        { type: "article", title: "Building Effective Agents", desc: "Simplicity-first philosophy — the same rule that makes 3-hour ships possible.", url: "https://www.anthropic.com/engineering/building-effective-agents", src: "anthropic.com" }
+        { type: "article", title: "Building Effective Agents", desc: "Simplicity-first philosophy — the same rule that makes 3-hour ships possible.", url: "https://www.anthropic.com/engineering/building-effective-agents", src: "anthropic.com" },
+        { type: "video", title: "Mastering Claude Code — Complete Visual Breakdown", desc: "A hands-on walkthrough of the tool this whole program drives. (Community video; verified by link 2026-07-14.)", url: "https://www.youtube.com/watch?v=uFO9EAPINWo", src: "youtube.com" }
       ]
     },
     {

@@ -54,8 +54,12 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` landed (committed) · no
   - Published public: github.com/numbpun/agentic-mentor-starters (WebFetch-confirmed live).
     TESTED STARTER callouts render on all 5 sprint pages; registry entry starters-monorepo;
     D20 recorded (partial reversal of D7). ?v=11.
-- [ ] **I. Videos** — spec: docs/specs/i-videos.md
-  - [ ] known IDs verified · [ ] fresh search (LangChain/LangGraph/spec-driven) · [ ] embedded + registry
+- [x] **I. Videos** — verification agent died on session limit; orchestrator re-ran the
+  protocol. All 8 known IDs verified by URL fetch (titles on-topic; channel attribution
+  unscrapeable → all flagged official:false with honest registry warnings). Fresh search
+  added 2 fully-verified official courses (DeepLearning.AI spec-driven → m25l1; LangChain
+  Academy LangGraph → m26l1). 9 placements + 10 registry entries (135 total). Record:
+  docs/phase3-drafts/i-videos.md. Browser-verified, zero console errors. ?v=12.
 - [ ] **Final QA** — node --check all · route sweep clean · 375px clean · ?v bumped (current: 6)
 - [ ] **Docs current** — CURRENT_CURRICULUM · CURRENT_PROJECTS · DECISIONS (D20–D24) · KNOWN_ISSUES · RESOURCE_REGISTRY_STATUS
 - [ ] **PR opened to main**

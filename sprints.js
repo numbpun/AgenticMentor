@@ -287,7 +287,8 @@ fixloop "add a power() function with tests"</pre></div>
   resources: [
     { type: "article", title: "Building Effective Agents", desc: "The evaluator-optimizer and loop patterns this sprint implements by hand.", url: "https://www.anthropic.com/engineering/building-effective-agents", src: "anthropic.com", official: true, checked: "2026-07-11" },
     { type: "docs", title: "Node.js node:test", desc: "The built-in test runner the target repo uses — flags and output format.", url: "https://nodejs.org/api/test.html", src: "nodejs.org", official: true, checked: "2026-07-11" },
-    { type: "docs", title: "Anthropic Messages API", desc: "Wiring the plan/edit/repair calls.", url: "https://docs.anthropic.com/en/api/messages", src: "docs.anthropic.com", official: true, checked: "2026-07-11" }
+    { type: "docs", title: "Anthropic Messages API", desc: "Wiring the plan/edit/repair calls.", url: "https://docs.anthropic.com/en/api/messages", src: "docs.anthropic.com", official: true, checked: "2026-07-11" },
+    { type: "video", title: "Building AI Agents in Pure Python — Beginner Course", desc: "The same primitives this sprint hand-rolls, built on camera. Title per search metadata.", url: "https://www.youtube.com/watch?v=bZzyPscbtI8", src: "youtube.com", official: false, checked: "2026-07-14" }
   ]
 },
 

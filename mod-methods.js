@@ -74,7 +74,8 @@ ACCEPTANCE (must be machine-checkable):
       ],
       resources: [
         { type: "docs", title: "Claude Code best practices", desc: "How production sessions turn a stated goal into checkable, verifiable work.", url: "https://code.claude.com/docs/en/best-practices", src: "code.claude.com" },
-        { type: "article", title: "Building Effective Agents", desc: "Why clear, checkable task definitions outperform open-ended prompting for agentic work.", url: "https://www.anthropic.com/engineering/building-effective-agents", src: "anthropic.com" }
+        { type: "article", title: "Building Effective Agents", desc: "Why clear, checkable task definitions outperform open-ended prompting for agentic work.", url: "https://www.anthropic.com/engineering/building-effective-agents", src: "anthropic.com" },
+        { type: "course", title: "Spec-Driven Development with Coding Agents", desc: "DeepLearning.AI course (with JetBrains): constitutions, specs, feature cycles — free to audit.", url: "https://learn.deeplearning.ai/courses/spec-driven-development-with-coding-agents/lesson/8bhg0p/introduction", src: "deeplearning.ai" }
       ]
     },
     {
@@ -211,7 +212,8 @@ Q3: Name one real cost of adopting a framework that a from-scratch loop doesn't 
         { type: "docs", title: "LangChain overview", desc: "What LangChain is: model interface, tools, agent harness, create_agent.", url: "https://docs.langchain.com/oss/python/langchain/overview", src: "docs.langchain.com" },
         { type: "docs", title: "LangGraph overview", desc: "The graph model: nodes, edges, state, and how it differs from LangChain.", url: "https://docs.langchain.com/oss/python/langgraph/overview", src: "docs.langchain.com" },
         { type: "docs", title: "LangGraph persistence", desc: "Checkpointers and threads — the built-in version of m9l2's checkpoint discipline.", url: "https://docs.langchain.com/oss/python/langgraph/persistence", src: "docs.langchain.com" },
-        { type: "repo", title: "LangGraph (official repository)", desc: "Source, MIT license, release history — check here for current import paths before trusting any snippet.", url: "https://github.com/langchain-ai/langgraph", src: "github.com" }
+        { type: "repo", title: "LangGraph (official repository)", desc: "Source, MIT license, release history — check here for current import paths before trusting any snippet.", url: "https://github.com/langchain-ai/langgraph", src: "github.com" },
+        { type: "course", title: "Introduction to LangGraph (LangChain Academy)", desc: "The official free course: 55 lessons across graphs, state, memory, streaming, deployment.", url: "https://academy.langchain.com/courses/intro-to-langgraph", src: "academy.langchain.com" }
       ]
     },
     {
@@ -288,6 +290,7 @@ Q3: You hit an import error following a framework RAG tutorial. First move? <spa
       resources: [
         { type: "docs", title: "LangChain retrieval", desc: "Document loaders, text splitters, retrievers, embedding models, vector stores — the RAG component map.", url: "https://docs.langchain.com/oss/python/langchain/retrieval", src: "docs.langchain.com" },
         { type: "docs", title: "LlamaIndex — understanding RAG", desc: "The five-stage RAG pipeline (loading, indexing, storing, querying, evaluating) in LlamaIndex's own words.", url: "https://developers.llamaindex.ai/python/framework/understanding/rag/", src: "developers.llamaindex.ai" },
+        { type: "video", title: "LangChain: Build a Local PDF Chat (RAG)", desc: "SPR-19's pipeline rebuilt with framework components — watch the mapping happen. (Community video; verified by link 2026-07-14.)", url: "https://www.youtube.com/watch?v=HwzqfXldKlU", src: "youtube.com" },
         { type: "docs", title: "LlamaIndex framework overview", desc: "What LlamaIndex is: connectors, indexes, query/chat engines, for data the model doesn't already know.", url: "https://developers.llamaindex.ai/python/framework/", src: "developers.llamaindex.ai" },
         { type: "repo", title: "LlamaIndex (official repository)", desc: "Source and MIT license; check for current package/import structure before trusting a tutorial's imports.", url: "https://github.com/run-llama/llama_index", src: "github.com" }
       ]

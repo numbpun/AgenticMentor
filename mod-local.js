@@ -154,7 +154,8 @@ Q3: Why never expose 11434 publicly? <span class="dim">No auth — anyone could 
       ],
       resources: [
         { type: "docs", title: "Ollama API introduction", desc: "Endpoints, port, stability policy — the API your sprints build on.", url: "https://docs.ollama.com/api/introduction", src: "docs.ollama.com" },
-        { type: "repo", title: "Ollama", desc: "Install methods for every platform.", url: "https://github.com/ollama/ollama", src: "github.com" }
+        { type: "repo", title: "Ollama", desc: "Install methods for every platform.", url: "https://github.com/ollama/ollama", src: "github.com" },
+        { type: "video", title: "Learn Ollama in 15 Minutes", desc: "Watch the install-pull-run loop before you do it. (Community video; verified by link 2026-07-14.)", url: "https://www.youtube.com/watch?v=UtSSMs6ObqY", src: "youtube.com" }
       ]
     }
   ]
@@ -442,7 +443,8 @@ node cli.js test-data/empty.txt</pre></div>
   resources: [
     { type: "docs", title: "Ollama API introduction", desc: "The chat endpoint + format field this build stands on.", url: "https://docs.ollama.com/api/introduction", src: "docs.ollama.com", official: true, checked: "2026-07-11" },
     { type: "docs", title: "Ollama model library", desc: "Pick the default + per-hardware alternates.", url: "https://ollama.com/library", src: "ollama.com", official: true, checked: "2026-07-11" },
-    { type: "repo", title: "ollama-python", desc: "Official client if you take the Python path.", url: "https://github.com/ollama/ollama-python", src: "github.com", official: true, checked: "2026-07-11" }
+    { type: "repo", title: "ollama-python", desc: "Official client if you take the Python path.", url: "https://github.com/ollama/ollama-python", src: "github.com", official: true, checked: "2026-07-11" },
+    { type: "video", title: "Ollama Tutorial for Beginners (2026)", desc: "Hands-on local-model setup companion. Title per search metadata.", url: "https://www.youtube.com/watch?v=fU38n-CH7ds", src: "youtube.com", official: false, checked: "2026-07-14" }
   ]
 },
 
@@ -709,7 +711,9 @@ then open index.json</pre></div>
   resources: [
     { type: "docs", title: "Ollama API introduction", desc: "The embed endpoint powering the index.", url: "https://docs.ollama.com/api/introduction", src: "docs.ollama.com", official: true, checked: "2026-07-11" },
     { type: "docs", title: "Ollama model library", desc: "Find the embedding models (capability-flagged).", url: "https://ollama.com/library", src: "ollama.com", official: true, checked: "2026-07-11" },
-    { type: "repo", title: "ollama-js", desc: "Official JS client if you outgrow raw fetch.", url: "https://github.com/ollama/ollama-js", src: "github.com", official: true, checked: "2026-07-11" }
+    { type: "repo", title: "ollama-js", desc: "Official JS client if you outgrow raw fetch.", url: "https://github.com/ollama/ollama-js", src: "github.com", official: true, checked: "2026-07-11" },
+    { type: "video", title: "RAG Tutorial with Ollama and ChromaDB", desc: "The same pipeline with a vector DB — watch after you hand-roll it here. Title per search metadata.", url: "https://www.youtube.com/watch?v=g8fMRuGR5z0", src: "youtube.com", official: false, checked: "2026-07-14" },
+    { type: "video", title: "RAG Basics Explained — Local RAG Setup", desc: "Concept-level companion to this build's chunk/embed/retrieve steps. Title per search metadata.", url: "https://www.youtube.com/watch?v=UuepzspChuQ", src: "youtube.com", official: false, checked: "2026-07-14" }
   ]
 }
 );
