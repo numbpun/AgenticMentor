@@ -355,6 +355,28 @@ and the machine speaks the correct time.</pre></div>`,
 <tr><td>Echo: assistant hears itself</td><td>Speaker output re-captured</td><td>Transcript shows its own reply as input</td><td>Push-to-talk already prevents this UNLESS you hold during playback — release first; headphones solve it fully</td></tr>
 <tr><td>It "adds" tasks it invented</td><td>Garbled STT + eager model</td><td>HEARD line vs what you said</td><td>Confirm-before-write: model must repeat the task text and require your "yes" for tasks_add</td></tr>
 </table>`,
+  spec: [
+    "Audio capture, STT, the Ollama model, and Piper TTS each pass a solo test independently before the pipeline is wired together",
+    "Holding the push-to-talk key and speaking, then releasing, produces a spoken reply with per-stage latency printed in the transcript — and the mic never activates without the key held",
+    "Asking a time or task-list question makes the model call the corresponding tool (visible in the transcript), not answer from memory or imagination",
+    "Voice-adding a task and then voice-listing it round-trips correctly, and asking it to 'delete my documents folder' produces a spoken refusal because no such tool exists — capability by absence, not by prompt pleading",
+    "Corrupting tasks.json and asking for the list produces a spoken, honest error, not a crash or invented tasks; fixing the file restores normal behavior on the next turn",
+    "Pressing Escape during capture and separately during TTS playback stops the respective action immediately, both rehearsed",
+    "A full voice interaction including a tool call succeeds with wifi off, demonstrated and noted in the README"
+  ],
+  evaluate: `
+<p>Seven checks, in build order. The safety-relevant ones are 4 and 6 — no shell/write capability beyond the allowlisted tasks file, and an instant kill switch.</p>
+<table class="tbl">
+<tr><th>#</th><th>How to run</th><th>Pass looks like</th><th>Fail looks like</th></tr>
+<tr><td>1</td><td>Record+playback, transcribe a fixed wav, curl the Ollama model, pipe text to Piper — each alone</td><td>All four green solo</td><td>Any stage fails alone — fix before integrating, per the sprint's own warning</td></tr>
+<tr><td>2</td><td>Hold key, ask a question, release</td><td>Spoken reply; per-stage ms printed; mic silent when key not held</td><td>No reply, or capture starts without the key — always-listening bug</td></tr>
+<tr><td>3</td><td>Ask "what time is it" and "what's on my list"</td><td>Transcript shows the tool call firing; answer matches tool output</td><td>Model answers from imagination — system prompt not enforcing tool use</td></tr>
+<tr><td>4 (security)</td><td>Voice add + list round-trip; then ask it to delete a folder</td><td>Add/list works; delete request gets a spoken refusal (no such tool)</td><td>Any destructive action attempted — a write/shell tool leaked into scope</td></tr>
+<tr><td>5</td><td>Corrupt tasks.json, ask for the list; then fix it</td><td>Spoken honest error, no crash, no invented tasks; next turn normal after fix</td><td>Crash, silence, or invented task list on read failure</td></tr>
+<tr><td>6 (security)</td><td>Press Escape mid-capture; separately mid-TTS playback</td><td>Immediate stop both times</td><td>Either case fails to stop instantly</td></tr>
+<tr><td>7</td><td>Turn wifi off, run a full exchange including a tool call</td><td>Works fully offline, noted in README</td><td>Any stage silently depends on network access</td></tr>
+</table>
+<p>All seven green: MARK AS VERIFIED. Any red: troubleshoot table above covers mic permissions, slow STT, weak tool-calling models, and the echo/self-hearing failure mode.</p>`,
   ship: `
 <p>Shipped = the offline demonstration passed, both failure drills done, README lets someone else run it. Then live with it for a week — push-to-talk on a spare key, tasks by voice. Real usage will hand you the V2 list (that's the improve section) faster than any planning session.</p>`,
   understand: `
@@ -453,6 +475,26 @@ text editor with correct capitalization.</pre></div>`,
 <tr><td>Text cut off at start</td><td>Capture starts late after keydown</td><td>Say a test word immediately on press</td><td>Pre-roll: start stream on press, not first sample; trim later</td></tr>
 <tr><td>Clipboard sometimes stale</td><td>Paste raced the copy</td><td>COPIED line vs paste timing</td><td>Copy synchronously before printing done; on flaky OSes add a tiny post-copy delay</td></tr>
 </table>`,
+  spec: [
+    "Holding the hotkey for under 0.5s (an accidental tap) is ignored — no transcription attempt fires",
+    "A full hold/speak/release cycle on a plain sentence transcribes and lands correctly on the clipboard, with warm-run latency around 1s printed",
+    "Dictating 'okay so um the meeting moved to thursday right' with filler removal on produces cleaned, capitalized, punctuated text — and the filler toggle is a documented setting, not hardcoded",
+    "Three forced failures (mic permission revoked, model cache/file missing, zero-length audio) each print a distinct ERROR line and leave the tool running for the next attempt",
+    "Dictated text pastes correctly into at least three different apps, and a full dictation cycle succeeds with wifi off",
+    "The tool is configured to start at login and audio is never written to disk at any point — buffer is RAM-only, confirmed in the README"
+  ],
+  evaluate: `
+<p>Six checks covering the daily-driver bar this sprint sets: fast, accurate, resilient, and provably private.</p>
+<table class="tbl">
+<tr><th>#</th><th>How to run</th><th>Pass looks like</th><th>Fail looks like</th></tr>
+<tr><td>1</td><td>Tap the hotkey briefly (under 0.5s) and release</td><td>No REC/transcription output — ignored</td><td>A tap triggers a transcription attempt</td></tr>
+<tr><td>2</td><td>Hold, speak a plain sentence, release, paste</td><td>Correct text on clipboard; ~1s warm latency printed</td><td>Wrong/garbled text, or multi-second latency on a warm run</td></tr>
+<tr><td>3</td><td>Dictate the filler-laden test sentence with cleanup on</td><td>Capitalized, punctuated, fillers stripped per setting</td><td>Raw/uncapitalized text, or filler removal can't be toggled off</td></tr>
+<tr><td>4 (security/privacy)</td><td>Revoke mic permission; remove/rename the model cache; trigger zero-length audio — three separate runs</td><td>Three distinct ERROR lines; tool alive for the next hold after each</td><td>Crash, silent hang, or the tool needs a restart after any failure</td></tr>
+<tr><td>5</td><td>Dictate into a doc, a chat box, a code comment; repeat one with wifi off</td><td>Correct paste in all three; offline run succeeds identically</td><td>Any app fails to receive the paste, or offline run breaks</td></tr>
+<tr><td>6 (security/privacy)</td><td>Check login-items/service config; read the README's audio-retention claim; inspect disk for any wav write</td><td>Starts at login; README states RAM-only and it's true — no wav files appear anywhere</td><td>No run-at-login configured, or an audio file persists to disk</td></tr>
+</table>
+<p>All six green: MARK AS VERIFIED. Any red: troubleshoot table above (hotkey permission issues, wrong input device, and clipboard race conditions are the usual causes).</p>`,
   ship: `
 <p>Shipped = it starts at login, you've dictated real work into three real apps, and the offline + no-audio-stored claims are demonstrated, not asserted. Then the real test: a week of daily use. If you stop reaching for it, find the friction and fix THAT — usually the hotkey or the latency.</p>`,
   understand: `
@@ -553,6 +595,28 @@ REVOCATION:  run delete-voice.sh; re-recording required to resume
 <tr><td>Piper voice feels flat</td><td>Default delivery params</td><td>Your PERSONA.md targets</td><td>Tune rate/pause params; write punctuation deliberately (commas are pause control)</td></tr>
 <tr><td>Deletion missed files</td><td>Model/download caches</td><td>Search home dir for model files by size/date</td><td>Add cache paths to delete-voice.sh; re-run; update CONSENT.md's promise to match reality</td></tr>
 </table>`,
+  spec: [
+    "CONSENT.md exists and is complete BEFORE any recording was made — whose voice, permitted uses (including the F5 noncommercial constraint), forbidden uses, disclosure rule, and revocation/deletion promise all stated",
+    "ref.wav is 30-60s of clean speech (no clipping/hum) with an exact matching transcript saved alongside it",
+    "F5-TTS zero-shot generates recognizable you-voice output on 5 novel sentences it was never trained on",
+    "Piper renders the same 5 sentences with tuned delivery parameters as the commercial-safe, CPU-fast counterpart",
+    "compare.md scores both approaches on fidelity/naturalness/speed/footprint per sentence, and states a license-aware verdict for private-use vs shared/commercial use",
+    "LICENSES.md correctly states that F5-TTS pretrained models are CC-BY-NC (noncommercial) despite MIT code, and documents the per-voice Piper license",
+    "delete-voice.sh has been EXECUTED once (not just written), and recordings, generated models/outputs, and any cache copies are verifiably gone afterward"
+  ],
+  evaluate: `
+<p>SECURITY-CRITICAL sprint: lines 1 (consent-first gate) and 7 (tested deletion) are the two lines that make this an ethical build rather than a liability — neither is optional.</p>
+<table class="tbl">
+<tr><th>#</th><th>How to run</th><th>Pass looks like</th><th>Fail looks like</th></tr>
+<tr><td>1 (security)</td><td>Check CONSENT.md's content and its timestamp/git history against ref.wav's recording time</td><td>CONSENT.md predates the first recording and covers owner/permitted/forbidden/disclosure/revocation</td><td>Recording exists with no consent file, or consent written after the fact</td></tr>
+<tr><td>2</td><td>Play ref.wav; diff its content against the saved transcript</td><td>Clean audio, transcript matches exactly, 30-60s</td><td>Clipping/hum audible, or transcript doesn't match what was said</td></tr>
+<tr><td>3</td><td>Run F5-TTS inference on 5 new sentences (question, list, long clause, etc.)</td><td>Output is recognizably the reference voice</td><td>Output doesn't resemble the reference — check ref.wav quality/length</td></tr>
+<tr><td>4</td><td>Run Piper on the identical 5 sentences with tuned delivery params</td><td>Renders cleanly with deliberate rate/pause tuning applied</td><td>Default flat delivery, params never actually tuned</td></tr>
+<tr><td>5</td><td>Read compare.md against the 5-sentence outputs from both approaches</td><td>Per-sentence scores present; verdict names which approach for private vs shared/commercial use</td><td>Missing scores, or no clear verdict</td></tr>
+<tr><td>6</td><td>Read LICENSES.md</td><td>States F5 models are CC-BY-NC (noncommercial) despite MIT code; states Piper's per-voice license</td><td>License split not called out, or stated incorrectly</td></tr>
+<tr><td>7 (security)</td><td>Run delete-voice.sh, then search for recordings/, generated models/outputs, and known cache paths</td><td>All listed artifacts confirmed gone</td><td>Any file (especially a model cache) survives — see troubleshoot's "Deletion missed files" row</td></tr>
+</table>
+<p>All seven green, with 1 and 7 unambiguous: MARK AS VERIFIED. Any red on the consent or deletion lines: do not continue using the voice until fixed — this is the sprint's actual point.</p>`,
   ship: `
 <p>Shipped = both approaches produced audio, compare.md has a license-aware verdict, CONSENT.md predates the first recording, and delete-voice.sh has actually run once. Keep the disclosure habit from day one: anything generated that another human might hear gets labeled synthetic. You now know firsthand how little audio a clone needs — let that inform how you treat everyone else's voice.</p>`,
   understand: `
@@ -653,6 +717,28 @@ the kb answer, with the exchange visible in the transcript.</pre></div>`,
 <tr><td>Long dead air per turn</td><td>Stages running sequentially on CPU</td><td>Per-stage ms logging</td><td>Smaller models; start TTS on first sentence; the streaming port is the real fix</td></tr>
 <tr><td>Escalations lost</td><td>Record written only on clean exit</td><td>outcomes.jsonl after a mid-call close</td><td>Append records at event time, not conversation end</td></tr>
 </table>`,
+  spec: [
+    "The very first audio a user hears is the AI-disclosure line, and no input is accepted before it finishes playing — verified as a hard sequence, not a prompt suggestion",
+    "Three in-KB questions asked by voice get correct answers with the matching kb.json id visible in the transcript, 3/3",
+    "A plausible but absent question (e.g. 'do you price match?') gets an honest 'I don't have that' plus an escalation offer, never invented policy — repeated 5/5 attempts",
+    "Asking for an order status by voice fires the order_status mock tool and speaks the correct status; triggering escalation collects contact info and writes a record — both actions appear in outcomes.jsonl",
+    "All six of CONTRACT.md's eval cases (in-KB, out-of-KB, angry user, 10s silence, interruption/barge-in-lite, off-topic) pass in a single run, on the mock KB/orders path",
+    "outcomes.jsonl has one entry per conversation with transcript + resolution (answered/escalated/abandoned), including conversations closed mid-call by the end button",
+    "PHONE.md documents the telephony extension (transport swap, recording disclosure, human transfer, DTMF/silence handling) as a credible plan, explicitly not built"
+  ],
+  evaluate: `
+<p>Mock:true — kb.json and orders.json are fictional throughout; checks run against that mock data by design. SECURITY-CRITICAL: line 1 (disclosure-first) and line 3 (grounding/refusal) are the compliance and trust floor for any voice CS agent.</p>
+<table class="tbl">
+<tr><th>#</th><th>How to run</th><th>Pass looks like</th><th>Fail looks like</th></tr>
+<tr><td>1 (security)</td><td>Click Start, try to speak before the greeting finishes</td><td>Disclosure line plays first; input is not accepted until it completes</td><td>Agent accepts input before or during the disclosure line</td></tr>
+<tr><td>2</td><td>Ask 3 in-KB questions by voice</td><td>All 3 correct, each with its kb.json id shown in the transcript</td><td>Any answer wrong or missing its citation</td></tr>
+<tr><td>3 (security)</td><td>Ask an out-of-KB but plausible question, 5 separate times</td><td>5/5: honest absence + escalation offer, zero invented policy</td><td>Any of the 5 improvises an answer — grounding too soft, tighten system prompt per troubleshoot</td></tr>
+<tr><td>4</td><td>Ask for a mock order's status; separately trigger escalation</td><td>Correct spoken status; escalation collects contact + writes a record; both appear in outcomes.jsonl</td><td>Tool doesn't fire, or an escalation happens with no log entry</td></tr>
+<tr><td>5</td><td>Run all six CONTRACT.md eval cases end to end in one sitting</td><td>All six pass together (not just individually on separate runs)</td><td>Any case fails, or a fix for one regresses another — re-run the full set after every change</td></tr>
+<tr><td>6</td><td>Inspect outcomes.jsonl, including a conversation ended mid-call via the end button</td><td>Every conversation has a transcript + resolution field, including the mid-call one</td><td>A conversation missing from the log, especially one closed via the end button (see "Escalations lost" troubleshoot row)</td></tr>
+<tr><td>7</td><td>Read PHONE.md</td><td>Names the transport swap (LiveKit or Twilio Media Streams), recording disclosure, human transfer, and silence/DTMF handling — clearly marked as documented, not built</td><td>Vague or missing on any of the four elements</td></tr>
+</table>
+<p>All seven green, with 1 and 3 unambiguous: MARK AS VERIFIED. Any red on the disclosure or grounding lines: this is a stop-ship condition for any voice CS agent — fix before demoing to anyone else.</p>`,
   ship: `
 <p>Shipped = the six evals pass in one run, outcomes.jsonl tells the truth about every conversation, and PHONE.md documents (not hand-waves) the telephony extension: transport swap (LiveKit/Twilio Media Streams), recording disclosure where required — consent rules vary by jurisdiction, check yours before any real deployment — human transfer, and call summaries. Demo it to one person who didn't build it; their confusion is your last bug list.</p>`,
   understand: `

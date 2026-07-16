@@ -275,6 +275,28 @@ RECOVERY: reboot is safe (proven); worst case: reprovision + install.sh
 <tr><td>Disk slowly filling</td><td>Logs/backups never rotated</td><td>df -h; du /var/backups</td><td>Keep-7 rotation in backup.sh; journald has size caps by default — verify</td></tr>
 </table>
 <p><strong>Alternative path:</strong> no budget and no spare box → run the same sprint against a always-on machine you already own (desktop that never sleeps); every step is identical except provisioning.</p>`,
+  spec: [
+    "An external port scan of the box's public IP (from a machine outside the tailnet) shows zero open ports",
+    "SSH with a password is refused; SSH by key over the tailnet succeeds — password auth is disabled in sshd_config",
+    "systemctl status myagent shows the service active and running as the non-root 'agent' user, with a real run visible in journalctl -u myagent",
+    "Secrets exist only in /etc/myagent/env (mode 600, root-owned) — not committed to the repo, not in the systemd unit file",
+    "A deliberately deleted state file is restored by running the tested backup/restore procedure — not merely described",
+    "After sudo reboot with nobody present: the tailnet reconnects, systemctl status myagent returns active, and healthcheck.sh exits 0 — all three within ~60s of boot",
+    "RUNBOOK.md's ACCESS/SERVICE/LOGS/HEALTH/BACKUP/SECRETS/RECOVERY lines were each actually executed during the sprint, not just written"
+  ],
+  evaluate: `
+<p>SECURITY-CRITICAL sprint: lines 1, 2, and 4 are the not-public/no-password/secrets-hygiene proof — this is the most important line set in the batch. None of the other checks matter if these three fail.</p>
+<table class="tbl">
+<tr><th>#</th><th>How to run</th><th>Pass looks like</th><th>Fail looks like</th></tr>
+<tr><td>1 (security)</td><td>From a device OFF the tailnet, port-scan the box's public IP (or an online port-check on 22/80/443)</td><td>Everything filtered/closed</td><td>Any port answers — ufw rule wrong or a service bound to 0.0.0.0</td></tr>
+<tr><td>2 (security)</td><td>Attempt password SSH; separately, SSH by key over the tailnet</td><td>Password attempt refused; key-based tailnet SSH works</td><td>Password login succeeds — PasswordAuthentication not actually set to no</td></tr>
+<tr><td>3</td><td><span class="dim">systemctl status myagent</span> and <span class="dim">journalctl -u myagent -f</span> after triggering a manual run</td><td>Active, non-root, a real run entry appears</td><td>Service inactive, running as root, or no run visible in the log</td></tr>
+<tr><td>4 (security)</td><td>Inspect /etc/myagent/env permissions; grep the repo for secrets</td><td>600 perms, root-owned, repo clean of keys</td><td>World/group-readable env file, or a key committed to the repo</td></tr>
+<tr><td>5</td><td>Delete a known state file on purpose, run the restore step</td><td>File comes back correctly from the backup tarball</td><td>Restore fails or file content is wrong/stale</td></tr>
+<tr><td>6</td><td><span class="dim">sudo reboot</span>, wait 60s, then from your phone: ssh in, check systemctl status, run healthcheck.sh</td><td>All three green with nobody touching the box</td><td>Any of the three fails to return unattended — see troubleshoot for relative-path/env causes</td></tr>
+<tr><td>7</td><td>Walk RUNBOOK.md line by line against your terminal history</td><td>Every command in it was the one actually run this sprint</td><td>A RUNBOOK line that doesn't match reality</td></tr>
+</table>
+<p>All seven green, with 1/2/4 unambiguous: MARK AS VERIFIED. Any red on the security lines: stop and fix before pointing any real workload at this box — "Locked out after ufw enable" and "Service runs via ssh, fails under systemd" are the most common early failures.</p>`,
   ship: `
 <p>Shipped = the reboot test passed, the port scan is empty, the restore was rehearsed, and the RUNBOOK is true. Then do the real move: point your SPR-21/23 schedule at this box and delete the laptop dependency from your persistent-agent life. Check journalctl tomorrow morning — from your phone, obviously.</p>`,
   understand: `
@@ -363,6 +385,26 @@ VPS agents == tailnet =============    |- systemd/launchd service
 <tr><td>Painfully slow remotely</td><td>Model reloading per request or network path</td><td>ollama ps on server; compare same-wifi vs remote numbers</td><td>Keep-alive the model; accept that cellular round-trips cost — batch when remote</td></tr>
 <tr><td>Env var lost after reboot</td><td>Set in a shell, not the service</td><td>Service definition file</td><td>Move OLLAMA_HOST into systemd override / launchd plist; reboot-test again</td></tr>
 </table>`,
+  spec: [
+    "curl to the Ollama tailnet IP from the server itself returns a response — the service is bound and answering",
+    "curl from a second device on the tailnet returns the exact sentinel text ('GATEWAY ONLINE') requested in the prompt",
+    "The same curl against the machine's PUBLIC IP, from a device OFF the tailnet (e.g. phone on cellular with Tailscale off), times out or is refused — the not-public proof, documented in GATEWAY.md",
+    "After a server reboot, the client sentinel round-trip succeeds again with zero manual steps — OLLAMA_HOST lives in the service definition, not a terminal export",
+    "A real SPR-17/18 client tool runs a genuine task against the remote model by changing only its config baseUrl — no code changes",
+    "GATEWAY.md contains a measured latency table (client-local vs tailnet-remote, same prompt) and the revocation path (remove device from tailnet / stop the service)"
+  ],
+  evaluate: `
+<p>SECURITY-CRITICAL sprint: line 3, the not-public proof, is the entire safety model here — Ollama has no built-in authentication, so network isolation IS the security control.</p>
+<table class="tbl">
+<tr><th>#</th><th>How to run</th><th>Pass looks like</th><th>Fail looks like</th></tr>
+<tr><td>1</td><td>On the server: <span class="dim">curl http://100.x.y.z:11434</span></td><td>Ollama responds</td><td>Connection refused — still bound to localhost only</td></tr>
+<tr><td>2</td><td>From a second tailnet device: POST /api/generate asking it to reply exactly "GATEWAY ONLINE"</td><td>Exact sentinel text returned</td><td>Timeout or wrong output — tailnet route or model name wrong</td></tr>
+<tr><td>3 (security)</td><td>From a device OFF the tailnet, curl the machine's PUBLIC IP on the same port</td><td>Times out or connection refused, every time</td><td>Public IP answers — bound to 0.0.0.0 or a router port-forward exists; fix immediately per troubleshoot</td></tr>
+<tr><td>4</td><td>Reboot the server, then re-run the client sentinel curl</td><td>Works with no manual restart</td><td>Requires manually re-exporting OLLAMA_HOST — env var isn't in the service definition</td></tr>
+<tr><td>5</td><td>Point SPR-17/18 tool's baseUrl at the tailnet address, run a real task</td><td>Task completes using the remote model, config-only change</td><td>Requires code edits, or the tool can't reach the remote host</td></tr>
+<tr><td>6</td><td>Read GATEWAY.md</td><td>Has the measured latency table and a stated revocation path</td><td>Either section missing or the numbers are guessed, not measured</td></tr>
+</table>
+<p>All six green, with #3 unambiguous: MARK AS VERIFIED. Any red on #3: treat it as a stop-ship bug — "Public IP responds" in the troubleshoot table above is the fix (rebind to the tailnet IP, remove any port-forward, re-run the proof).</p>`,
   ship: `
 <p>Shipped = the not-public proof and reboot test both pass, GATEWAY.md is written, and one real tool on another device does its daily work through the gateway. Then the fun part: pull a model your laptop could never run, and use it from the couch.</p>`,
   understand: `

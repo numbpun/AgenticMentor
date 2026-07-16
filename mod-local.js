@@ -399,6 +399,40 @@ prints a summary and valid JSON.</pre></div>`,
 <tr><td>Machine swaps/freezes</td><td>Model over your RAM ceiling</td><td>ollama ps RAM column</td><td>Smaller quant/model per m17l2 table — do not push through</td></tr>
 <tr><td>Long doc gives shallow summary</td><td>Silent context truncation</td><td>Doc length vs model context</td><td>Trim input for now; chunking is a HARDENING item, not today</td></tr>
 </table>`,
+  spec: [
+    "Precondition: Ollama is running locally (curl http://localhost:11434 returns a response) and the configured model is pulled",
+    "node cli.js test-data/meeting.txt prints a summary plus schema-valid JSON extraction",
+    "With Ollama stopped, the same command prints an actionable connection error ('Is Ollama running? (localhost:11434)'), not a stack trace",
+    "node cli.js test-data/garbage.txt and node cli.js test-data/empty.txt both print a clear one-line error with zero stack traces and no invented content",
+    "Every run prints a latency line distinguishing model load time from generation time",
+    "The tool runs from any directory as an installed command (not just from inside the project folder)",
+    "A full run succeeds with networking disabled, demonstrating the offline claim"
+  ],
+  evaluate: `
+<p>This tool's whole pitch is private-by-architecture; the checks below prove both the happy path and the defensive path, since local models fail more often than cloud ones and the validator is the actual product.</p>
+<div class="code-wrap"><div class="code-title">CHECK 1 — Ollama precondition</div>
+<pre>curl http://localhost:11434</pre></div>
+<p>Passes on any response (even a short text banner) confirming the server is up, with your configured model already pulled (ollama list shows it). This is a precondition for checks 2, 4, and 5 — if it fails, start Ollama and pull the model before continuing.</p>
+<div class="code-wrap"><div class="code-title">CHECK 2 — happy path</div>
+<pre>node cli.js test-data/meeting.txt</pre></div>
+<p>Passes when the output includes a readable summary and a JSON block whose keys match your schema. Fails on a crash, empty output, or JSON missing required keys.</p>
+<div class="code-wrap"><div class="code-title">CHECK 3 — no-Ollama failure behavior</div>
+<pre>Stop Ollama, then: node cli.js test-data/meeting.txt</pre></div>
+<p>Passes when the error names the problem and the fix ("Is Ollama running? (localhost:11434)"). Fails on a raw stack trace, an ECONNREFUSED dump, or a silent hang.</p>
+<div class="code-wrap"><div class="code-title">CHECK 4 — defensive parsing</div>
+<pre>node cli.js test-data/garbage.txt
+node cli.js test-data/empty.txt</pre></div>
+<p>Passes when both print a clean one-liner like "no extractable content" with no stack trace and no fabricated summary. Fails if either crashes or the model's hallucinated structure gets printed as if it were real extraction.</p>
+<div class="code-wrap"><div class="code-title">CHECK 5 — latency honesty</div>
+<pre>Run the happy-path command twice in a row, read the printed line</pre></div>
+<p>Passes when the line separates load ms from generation ms (e.g. "MODEL x | LOAD yms | GEN zms") and the first run's load time is visibly higher than the second's. Fails if only a single combined number is shown, or no timing is printed at all.</p>
+<div class="code-wrap"><div class="code-title">CHECK 6 — installed as a command</div>
+<pre>cd ~ &amp;&amp; local-utility test-data/meeting.txt   (or your chosen alias/bin name)</pre></div>
+<p>Passes when the command runs successfully from outside the project directory. Fails if it only works from inside the project folder.</p>
+<div class="code-wrap"><div class="code-title">CHECK 7 — offline proof</div>
+<pre>Disable wifi, then run the happy-path command again</pre></div>
+<p>Passes on a normal successful run with networking off, since Ollama runs on localhost. Fails if the tool errors or hangs waiting on any network call.</p>
+<p>All seven green: MARK AS VERIFIED. Any red: check the troubleshoot table for this sprint — it covers ECONNREFUSED, slow cold starts, nonsense extraction JSON, and RAM thrashing with the matching fix for each.</p>`,
   ship: `
 <p>Ship = installed as a command + README with: model pull instructions, measured latencies, the three test cases, and the privacy line ("nothing leaves this machine"). Then use it on a real document you'd never upload anywhere — that run is the whole point of local.</p>`,
   understand: `
@@ -498,6 +532,40 @@ DONE WHEN: 3 sample tasks route to 3 different models.</pre></div>`,
 <tr><td>Escalation loops</td><td>Fallback also failing validation</td><td>log.jsonl sequence</td><td>Escalate ONCE, then return the error — never retry-forever</td></tr>
 <tr><td>Stats look wrong</td><td>log.jsonl half-written lines</td><td>Tail of the file</td><td>Write log lines atomically (single append per request)</td></tr>
 </table>`,
+  spec: [
+    "Precondition: Ollama is running and every model named in routes.json is pulled (ollama list shows each)",
+    "echo 'tag this email as urgent/normal' | node route.js routes to a different model than echo 'write a python scraper' | node route.js, confirmed in the printed ROUTE/MODEL line",
+    "Running the 12-case labeled test suite through classification produces 10 or more correct labels",
+    "Forcing a validation failure (e.g. pointing CODE at the tiny model for a nontrivial function) produces exactly one escalation to the fallback model, visible in log.jsonl",
+    "With Ollama stopped, route.js prints a clear connection error and does not hang",
+    "If routes.json names a model that is not pulled, route.js prints an actionable error naming the missing model (e.g. 'model X not found — ollama pull X')",
+    "route.js --stats prints per-route request counts and average latency drawn from log.jsonl"
+  ],
+  evaluate: `
+<p>A router is only proven by measurement, so these checks walk both the routing logic and the log it produces — the log is the receipt that routing actually happened.</p>
+<div class="code-wrap"><div class="code-title">CHECK 1 — models available</div>
+<pre>ollama list</pre></div>
+<p>Passes when every model name in routes.json appears in the output. This is a precondition for every other check — pull anything missing first.</p>
+<div class="code-wrap"><div class="code-title">CHECK 2 — different tasks, different routes</div>
+<pre>echo "tag this email as urgent/normal" | node route.js
+echo "write a python scraper" | node route.js</pre></div>
+<p>Passes when the two printed ROUTE/MODEL lines name different models. Fails if both land on the same model — that's the classic silent bug where the router isn't actually routing.</p>
+<div class="code-wrap"><div class="code-title">CHECK 3 — classifier accuracy</div>
+<pre>Run all 12 labeled cases from tests/cases.json through classification only</pre></div>
+<p>Passes at 10 or more correct out of 12. Fails below that, or if the classifier ever answers in prose instead of one label word — check the raw classifier output in the log if so.</p>
+<div class="code-wrap"><div class="code-title">CHECK 4 — escalation fires once</div>
+<pre>Temporarily point CODE at the tiny model in routes.json, request a nontrivial function, then check log.jsonl</pre></div>
+<p>Passes when the log shows exactly one escalation entry to the fallback model for that request. Fails on zero escalations (validation too loose) or repeated escalation attempts for the same request (retry-forever bug). Restore routes.json after this check.</p>
+<div class="code-wrap"><div class="code-title">CHECK 5 — Ollama down</div>
+<pre>Stop Ollama, then: echo "anything" | node route.js</pre></div>
+<p>Passes on a clear connection error printed within a few seconds. Fails on a hang with no output or timeout.</p>
+<div class="code-wrap"><div class="code-title">CHECK 6 — missing model named</div>
+<pre>Add a fake model name to routes.json, then run route.js</pre></div>
+<p>Passes when the error names the specific missing model and suggests the pull command. Fails on a generic error that doesn't identify which model is missing. Revert routes.json after.</p>
+<div class="code-wrap"><div class="code-title">CHECK 7 — stats output</div>
+<pre>node route.js --stats</pre></div>
+<p>Passes when the output breaks down request count and average latency per route, computed from log.jsonl entries you generated in checks 2–4. Fails if it's empty, crashes, or doesn't separate by route.</p>
+<p>All seven green: MARK AS VERIFIED. Any red: the troubleshoot table covers each of these exact symptoms (classifier answers in prose, everything routes to GENERATE, RAM thrashing, escalation loops, malformed stats) with cause and fix.</p>`,
   ship: `
 <p>Ship = the router runs from anywhere, README carries YOUR measured routing table, and the log proves a week of real use. Point your other tools at it (SPR-17's utility can dispatch through it) — a router with one client is a diagram, with three it's infrastructure.</p>`,
   understand: `
@@ -596,6 +664,40 @@ a question about them with a citation.</pre></div>`,
 <tr><td>Index build very slow</td><td>Embedding one chunk per request over a big corpus</td><td>Chunk count × per-call ms</td><td>Normal first time; incremental rebuilds fix the daily case</td></tr>
 <tr><td>Unicode/gibberish chunks</td><td>Non-text files swept into the walk</td><td>Offending index entries' file field</td><td>Filter extensions strictly (.md/.txt); re-index</td></tr>
 </table>`,
+  spec: [
+    "Precondition: Ollama is running with the configured embedding model and answer model both pulled",
+    "node index.js builds index.json from a real notes folder, and index.json contains readable, paragraph-shaped chunks with non-empty vector arrays",
+    "For a question with a known answer in the notes, the matching chunk ranks in the top 3 results and the final answer cites the correct file name",
+    "For a question the notes do not cover, search.js prints the exact refusal 'NOT IN NOTES' rather than an invented answer",
+    "Editing one file and re-running the indexer only re-embeds that changed file (confirmed via mtime check or index rebuild timing), not the whole corpus",
+    "A full query (node search.js \"...\") completes successfully with networking/wifi disabled",
+    "An empty question to search.js prints a usage message and does not crash"
+  ],
+  evaluate: `
+<p>Retrieval is only trustworthy if grounding and refusal both hold, so these checks test the full loop: chunk, embed, rank, cite, refuse, and the offline claim underneath all of it.</p>
+<div class="code-wrap"><div class="code-title">CHECK 1 — models pulled</div>
+<pre>ollama list</pre></div>
+<p>Passes when both the embedding model and answer model from config.json appear. Precondition for every check below.</p>
+<div class="code-wrap"><div class="code-title">CHECK 2 — index quality</div>
+<pre>node index.js
+then open index.json</pre></div>
+<p>Passes when chunks read as coherent paragraphs (not mid-sentence fragments) and each entry has a non-empty numeric vector array. Fails on garbled chunks or empty/null vectors — that poisons every query downstream.</p>
+<div class="code-wrap"><div class="code-title">CHECK 3 — known-answer query</div>
+<pre>node search.js "a question you know is answered in your notes"</pre></div>
+<p>Passes when the correct file's chunk appears in the top 3 ranked passages and the final answer names that file. Fails if the right chunk ranks outside the top 3 or the answer doesn't cite it.</p>
+<div class="code-wrap"><div class="code-title">CHECK 4 — refusal test</div>
+<pre>node search.js "a question your notes definitely do not cover"</pre></div>
+<p>Passes only on the literal string "NOT IN NOTES" in the output. Fails on any confident invented answer — this is the single behavior that separates a trustworthy tool from a liability, per this sprint's own design note.</p>
+<div class="code-wrap"><div class="code-title">CHECK 5 — incremental re-index</div>
+<pre>Edit one note file, then: node index.js</pre></div>
+<p>Passes when the rebuild is visibly faster than the first full build and/or the console output confirms only the changed file re-embedded. Fails if every file re-embeds on every run regardless of changes.</p>
+<div class="code-wrap"><div class="code-title">CHECK 6 — offline proof</div>
+<pre>Disable wifi, then: node search.js "any question"</pre></div>
+<p>Passes on a normal successful round-trip since Ollama runs on localhost. Fails if the tool errors or hangs waiting on any external network call.</p>
+<div class="code-wrap"><div class="code-title">CHECK 7 — empty input</div>
+<pre>node search.js ""</pre></div>
+<p>Passes on a usage message with no crash. Fails on a stack trace or a hang.</p>
+<p>All seven green: MARK AS VERIFIED. Any red: the troubleshoot table covers each symptom (near-identical similarity scores, wrong chunk ranking, hallucinated answers, slow index builds, gibberish chunks) with its likely cause and fix.</p>`,
   ship: `
 <p>Ship = your REAL notes indexed, five real queries answered with citations, the refusal test passing, and the wifi-off run documented. Alias it (<span class="dim">notes-search "..."</span>) so it enters your actual workflow this week.</p>`,
   understand: `

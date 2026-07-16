@@ -30,11 +30,14 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` landed (committed) · no
 - [x] **E. Progressive build + #/portfolio** — compound fields on all 5 golden follow-ups; portfolio (empty/partial/full states verified in browser).
 - [x] **F. Two-tier certificate #/certificate** — tier logic computed from data; SVG render + name input + download wired; earned + unearned states verified; honesty copy on page AND badge. D21–D23 recorded.
   - NOTE: renderer support for G (spec table, evaluate section, MARK AS VERIFIED control + :verified flag) shipped HERE; G now only needs content merges.
-- [ ] **G. Sprint specs + evaluate step (29 sprints)** — spec: docs/specs/g-evaluate.md
-  - [ ] G1 SPR-01..14 (sprints.js) drafted / reviewed / merged
-  - [ ] G2 SPR-15..19 (mod-design, mod-local) drafted / reviewed / merged
-  - [ ] G3 SPR-20..29 (mod-persistent, mod-infra, mod-voice) drafted / reviewed / merged
-  - [ ] renderSprint: spec + evaluate sections + MARK AS VERIFIED control
+- [x] **G. Sprint specs + evaluate step (29 sprints)** — all three Sonnet batches reviewed
+  and merged (scripted splice before each sprint's ship field). Review rulings: ai-landing
+  Lighthouse≥90 softened to MUST-derived wording (spec lines come from MUST, not NICE — the
+  m25 doctrine applied to ourselves); agent-team quote-escaping fixed; batch-3 redundant
+  div.tbl wrappers stripped. Two G agents died on session limits AFTER writing complete
+  drafts — files were validated section-by-section before merge. Browser sweep: 29/29
+  sprints show SPEC + EVALUATE + verify control; :verified round-trips; zero console
+  errors. ?v=10.
 - [ ] **C. Starter monorepo** — spec: docs/specs/c-starters.md
   - [ ] 5 skeletons built (spr-02, spr-05, spr-19, spr-26, spr-29)
   - [ ] happy paths executed by orchestrator (record per-starter result here)

@@ -483,6 +483,32 @@ eye go: h1 -> subline -> CTA. Don't restructure the HTML.</pre></div>
 <tr><td>Live site differs from local</td><td>Missing asset paths or uncommitted files</td><td>Browser devtools network tab on the live URL — look for 404s</td><td>Fix paths (case-sensitive on Linux hosts!), commit everything, redeploy</td></tr>
 </table>
 <p><strong>Alternative path:</strong> if Vercel fights you for more than 15 minutes, don't debug the platform — drag the folder into Netlify Drop or push to GitHub Pages. Static hosting is a commodity; the sprint is about the page.</p>`,
+  spec: [
+    "BRIEF.md and DESIGN.md exist as committed files, and the first UI-generation commit comes after them in git log",
+    "Page renders correctly at both 1280px and 375px viewports with no horizontal overflow",
+    "The capture form shows loading, error, and success states in the browser (or the CTA is labeled as non-functional in the page copy)",
+    "Accessibility pass complete: every text/background pair meets 4.5:1 contrast, every img has alt text, Tab key shows a visible focus outline on every interactive element",
+    "Page is deployed and reachable at a public HTTPS URL",
+    "A Lighthouse accessibility run was performed on the deployed URL and every flagged issue is fixed or consciously accepted in writing (90+ is the score that usually falls out)"
+  ],
+  evaluate: `
+<p>Five checks confirm this shipped the way m15 teaches it: brief-first, constrained, verified outside the model. Work through them against your deployed URL, not localhost.</p>
+<div class="code-wrap"><div class="code-title">CHECK 1 — brief-before-build ordering</div>
+<pre>git log --oneline --reverse -- BRIEF.md DESIGN.md index.html</pre></div>
+<p>Passes when BRIEF.md and DESIGN.md's first commits appear before index.html's first commit. Fails if index.html has an earlier or same commit as the brief files — that means generation ran before the constraints existed.</p>
+<div class="code-wrap"><div class="code-title">CHECK 2 — both viewports</div>
+<pre>DevTools -> device toolbar -> set width 1280, then 375</pre></div>
+<p>Passes when nothing overflows horizontally at either width and both layouts look intentional (not just "didn't break"). Fails if you see a horizontal scrollbar at 375px or elements colliding at 1280px.</p>
+<div class="code-wrap"><div class="code-title">CHECK 3 — form states</div>
+<pre>Submit the form empty, then with a value, watch the UI each time</pre></div>
+<p>Passes when you observe a loading indicator, then either an error message (bad input) or a success confirmation. If the CTA is mock, passes instead when the page copy near the CTA says so in plain language. Fails on a silent click with no visible state change and no disclosure.</p>
+<div class="code-wrap"><div class="code-title">CHECK 4 — accessibility pass</div>
+<pre>Tab through the full page; DevTools -> Lighthouse -> Accessibility</pre></div>
+<p>Passes when every stop shows a visible focus ring, every img has alt text (checked in the Elements panel), and the Lighthouse accessibility report shows no unaddressed flags — each one fixed or consciously accepted in writing. A 90+ score usually falls out of that; fails on any silent focus stop or an ignored flag.</p>
+<div class="code-wrap"><div class="code-title">CHECK 5 — live and public</div>
+<pre>curl -I https://YOUR-DEPLOYED-URL</pre></div>
+<p>Passes on an HTTP 200 response over HTTPS from a URL anyone can open, not a local dev server. Fails on connection refused, a 4xx/5xx, or a URL that only resolves on your machine.</p>
+<p>All five green: MARK AS VERIFIED. Any red: use the troubleshoot table in this sprint — it maps each of these exact symptoms (page looks generic, mobile fix broke desktop, Lighthouse tanks, live differs from local) to a likely cause and fix.</p>`,
   ship: `
 <div class="code-wrap"><div class="code-title">TERMINAL — deploy</div>
 <pre>vercel --prod        # from the project folder; accept defaults
@@ -638,6 +664,39 @@ type, no markup. Show me which selectors changed.</pre></div>
 <tr><td>Mobile fix broke desktop</td><td>Edits outside the media query</td><td>Check 1280px after every mobile change</td><td>Revert; 'media query only' in the re-prompt</td></tr>
 </table>
 <p><strong>Alternative path:</strong> if directed revision keeps fighting you after milestone 4, fall back to rebuild-from-rules: keep index.html + app.js, delete styles.css, and generate fresh CSS from RESCUE.md in one constrained shot. That's a legitimate m16l2-style adopt-vs-rebuild call — document why you took it.</p>`,
+  spec: [
+    "A 'before' git tag exists and the app at that tag fully functions: add, complete, delete, and refresh-persist all work",
+    "AUDIT.md lists real values pulled from the code (fonts, sizes, spacing, colors, button variants) with a stated target per category, not just opinions",
+    "RESCUE.md and CLAUDE.md exist and were committed before any revision commits",
+    "The rescued app passes the same function test as the 'before' tag: add, complete, delete, and refresh-persist all still work",
+    "git diff between the before and after tags on app.js contains no logic changes (styling/class-name changes only)",
+    "375px layout is fixed: no horizontal overflow, tap targets usable",
+    "Every line of the final checklist (from the sprint's milestone 6) is verified by grep or inspection, not memory"
+  ],
+  evaluate: `
+<p>The rescue is only real if function survived and the audit-to-fix trail is provable. Walk these against your repo, not your memory of what you changed.</p>
+<div class="code-wrap"><div class="code-title">CHECK 1 — before tag works</div>
+<pre>git worktree add ../rescue-before before &amp;&amp; cd ../rescue-before</pre></div>
+<p>Open the checked-out copy, add a task, mark it complete, delete one, refresh the page. Passes when all four work and tasks persist across refresh. Fails on any broken action — that means you tagged a broken state as the baseline.</p>
+<div class="code-wrap"><div class="code-title">CHECK 2 — audit has real values</div>
+<pre>Open AUDIT.md next to styles.css</pre></div>
+<p>Passes when each "found" line lists actual values you can find in styles.css (real hex codes, real px numbers) and each has a stated target. Fails if any category says something vague like "inconsistent" with no concrete list.</p>
+<div class="code-wrap"><div class="code-title">CHECK 3 — rules before revision</div>
+<pre>git log --oneline --reverse -- RESCUE.md CLAUDE.md styles.css</pre></div>
+<p>Passes when RESCUE.md and CLAUDE.md's commits precede the first post-audit styles.css revision commit. Fails if styling changes were committed before the rules files existed.</p>
+<div class="code-wrap"><div class="code-title">CHECK 4 — after tag still works</div>
+<pre>cd back into the rescued repo; add, complete, delete, refresh</pre></div>
+<p>Passes when all four behaviors from Check 1 still work identically. Fails on any regression — a rescue that breaks function is a demolition, not a fix.</p>
+<div class="code-wrap"><div class="code-title">CHECK 5 — app.js untouched</div>
+<pre>git diff before after -- app.js</pre></div>
+<p>Passes on an empty diff or trivial class-name-only changes. Fails if any conditional, event handler, or data logic changed — styling fixes should never touch behavior.</p>
+<div class="code-wrap"><div class="code-title">CHECK 6 — mobile fixed</div>
+<pre>DevTools -> device toolbar -> 375px, exercise add/complete/delete</pre></div>
+<p>Passes when there's no horizontal scrollbar and all actions are usable at that width. Fails on overflow or unusably small tap targets.</p>
+<div class="code-wrap"><div class="code-title">CHECK 7 — checklist verified, not recalled</div>
+<pre>grep -n "font-size" styles.css; grep -n "margin\\|padding" styles.css; grep -Eo "#[0-9a-fA-F]{3,6}" styles.css</pre></div>
+<p>Passes when every value returned matches your RESCUE.md target scale/token set. Fails on any off-scale size or any hex color outside your token list (outside :root) turning up in the grep output.</p>
+<p>All seven green: MARK AS VERIFIED. Any red: the troubleshoot table below covers exactly these failure shapes (scaffold too clean, rescue broke add/delete, one giant diff, old values reappearing, mobile broke desktop) with cause and fix.</p>`,
   ship: `
 <p>Deploy the rescued app (same drill as SPR-15 — <span class="dim">vercel --prod</span> or Netlify Drop). For the full effect, deploy the 'before' tag too:</p>
 <div class="code-wrap"><div class="code-title">TERMINAL — ship both states</div>

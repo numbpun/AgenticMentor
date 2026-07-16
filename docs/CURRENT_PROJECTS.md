@@ -1,10 +1,15 @@
-# CURRENT PROJECTS — Shipping Sprint inventory (post Phase 2, 2026-07-11)
+# CURRENT PROJECTS — Shipping Sprint inventory (post Phase 3, 2026-07-14)
 
 29 sprints, all on the full template (target, time budget, MUV, architecture-with-rationale
 + default stack + alternative, agent-scaffold starter + repo plan, 5–8 milestones with
 commands/expected-output/checkpoints, tests incl. failure/recovery, **troubleshoot table**,
 ship step, understand, improve, pattern, **verified resources with official flags +
 checked dates**, **meta chips**: difficulty / cost / LOCAL-CLOUD-HYBRID / OS / hardware).
+Phase 3 added to every sprint: a **SPEC** (numbered pass/fail criteria derived from MUV
+MUST + tests + milestone checks; security properties are their own lines) and an
+**EVALUATE WHAT YOU SHIPPED** section whose checks walk the spec — backed by a MARK AS
+VERIFIED control writing `sprintId:verified` (distinct from self-attested `:shipped`, D23).
+Golden-path sprints carry a **compound** "build on your last artifact" callout (D21).
 Rendered by `renderSprint()`; indexed by stage at `#/sprints`.
 
 ## Legacy sprints SPR-01..14 (deepened this phase)
