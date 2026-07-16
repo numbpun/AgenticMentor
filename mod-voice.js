@@ -325,7 +325,9 @@ ESC = stop capture + stop TTS, immediately</pre></div>
   ESC anywhere = stop capture/TTS and continue loop; Ctrl-C exits
 - README.md: install (incl. piper voice download), run, kill switch
 DONE WHEN: python main.py, hold the key, say "what time is it",
-and the machine speaks the correct time.</pre></div>`,
+and the machine speaks the correct time.</pre></div>
+<div class="callout"><span class="co-label">TESTED STARTER — known-good fallback</span>
+Scaffold prompt fighting you? Clone the tested skeleton and keep moving: <span class="dim">git clone https://github.com/numbpun/agentic-mentor-starters</span> — folder <span class="dim">spr-26-local-jarvis</span>. Its happy path was executed before publishing and every model-call slot is marked in the code. The prompt above stays the primary path — running your own scaffold is part of the training.</div>`,
   milestones: [
     { name: "Every stage solo", html: `<p>Before integrating: record 3s and play it back (audio path); transcribe a fixed wav (STT); curl your Ollama model (brain); pipe a sentence to Piper (TTS). Four green checks in isolation — integration debugging without this is misery.</p>`, check: "Audio, STT, model, and TTS each proven alone" },
     { name: "Voice round-trip, no tools", html: `<p>Wire the loop: hold, speak, release, hear the reply. Measure and print per-stage ms in the transcript. If total is over ~4s, drop a model size before adding anything.</p>`, check: "Spoken question → spoken answer, per-stage latency printed" },
@@ -688,7 +690,9 @@ REVOCATION:  run delete-voice.sh; re-recording required to resume
 - contract.md: I will paste my m24l2 CONTRACT.md
 - README: run steps (python server.py; open index.html)
 DONE WHEN: I ask "what is your return policy" by voice and hear
-the kb answer, with the exchange visible in the transcript.</pre></div>`,
+the kb answer, with the exchange visible in the transcript.</pre></div>
+<div class="callout"><span class="co-label">TESTED STARTER — known-good fallback</span>
+Scaffold prompt fighting you? Clone the tested skeleton and keep moving: <span class="dim">git clone https://github.com/numbpun/agentic-mentor-starters</span> — folder <span class="dim">spr-29-voice-cs</span>. Its happy path was executed before publishing and every model-call slot is marked in the code. The prompt above stays the primary path — running your own scaffold is part of the training.</div>`,
   milestones: [
     { name: "Audio round-trips", html: `<p>Echo milestone: mic audio reaches the server and a fixed TTS greeting comes back and plays. Browser mic permission + WebSocket + playback proven before any AI enters.</p>`, check: "Browser mic → server → spoken reply round-trip works" },
     { name: "Disclosure is first, always", html: `<p>Wire the start flow: the FIRST audio a user hears is the disclosure ('AI assistant … transcribed'). Verify it plays before the agent will accept any input. This ordering is the compliance floor — build it as a hard sequence, not a prompt suggestion.</p>`, check: "No interaction possible before the disclosure line has played" },

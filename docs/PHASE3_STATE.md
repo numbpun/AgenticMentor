@@ -38,11 +38,22 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` landed (committed) · no
   drafts — files were validated section-by-section before merge. Browser sweep: 29/29
   sprints show SPEC + EVALUATE + verify control; :verified round-trips; zero console
   errors. ?v=10.
-- [ ] **C. Starter monorepo** — spec: docs/specs/c-starters.md
-  - [ ] 5 skeletons built (spr-02, spr-05, spr-19, spr-26, spr-29)
-  - [ ] happy paths executed by orchestrator (record per-starter result here)
-  - [ ] published to github.com/numbpun/agentic-mentor-starters
-  - [ ] linked from 5 sprint starter sections; D20 recorded
+- [x] **C. Starter monorepo** — spec: docs/specs/c-starters.md. Builder agent died on
+  session limit ~15% in; orchestrator completed spr-02 (fixed a corrupted char, added
+  reset.js) and built spr-05/19/26/29 directly. EXECUTED results:
+  - spr-02: loop ran 5 pass/1 fail → repair → 6/0 green; re-run finished iter 0; reset works. FULLY TESTED.
+  - spr-05: extract.js → 13 nodes / 8 edges, every edge carries source+quote. Viewer is
+    code-reviewed but not visually exercised (canvas render unverified). MOSTLY TESTED.
+  - spr-19: all failure paths executed (actionable no-Ollama error naming configured
+    models, missing-index guidance, empty-question usage). No local Ollama at build time →
+    the with-Ollama path is DESIGN-VERIFIED, honestly flagged.
+  - spr-26: all five text-mode behaviors executed incl. refusal-by-absence and corrupted
+    tasks.json → honest spoken error. FULLY TESTED (text mode; audio is the learner's).
+  - spr-29: 7/7 headless responder cases green against the real kb/orders JSON; page flow
+    (disclosure gating, logging) code-reviewed, not browser-exercised. MOSTLY TESTED.
+  - Published public: github.com/numbpun/agentic-mentor-starters (WebFetch-confirmed live).
+    TESTED STARTER callouts render on all 5 sprint pages; registry entry starters-monorepo;
+    D20 recorded (partial reversal of D7). ?v=11.
 - [ ] **I. Videos** — spec: docs/specs/i-videos.md
   - [ ] known IDs verified · [ ] fresh search (LangChain/LangGraph/spec-driven) · [ ] embedded + registry
 - [ ] **Final QA** — node --check all · route sweep clean · 375px clean · ?v bumped (current: 6)

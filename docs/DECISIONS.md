@@ -133,6 +133,18 @@ on top:
   at `docs/en/about-claude/pricing` (Phase 2 had fixed the data.js links but not this prose).
 Cache-busting bumped to `?v=6`. The blissful-bohr worktree is now superseded by this branch.
 
+## D20 — Tested starter repos for the five flagship sprints (partial reversal of D7, 2026-07-14)
+D7 chose scaffold prompts over hosted starters. Phase 3 consciously revisits it (user-approved)
+for SPR-02/05/19/26/29 only: a public monorepo `github.com/numbpun/agentic-mentor-starters`
+holds tested skeletons whose happy paths were EXECUTED before publishing (spr-02 loop ran
+5/1→6/0 green; spr-05 extracted 13 nodes/8 edges with provenance; spr-19 proved its actionable
+no-Ollama errors — the Ollama path is design-verified, no local Ollama available at build time;
+spr-26 text-mode pipeline ran all five behaviors; spr-29 responder passed 7/7 headless cases).
+The scaffold prompt remains the PRIMARY path in every sprint (it teaches the tool); the repo is
+the known-good fallback, linked as a TESTED STARTER callout in each sprint's SETUP. D7's
+rationale (starters rot) is mitigated, not refuted: zero dependencies, deterministic stubs, and
+model-call slots marked — the parts that rot fastest are exactly the parts left to the learner.
+
 ## D21 — The Golden Path: one canonical beginner arc + progressive builds (Phase 3, 2026-07-14)
 `GOLDEN_PATH` in data.js names six sprints (SPR-01 → 15 → 17 → 02 → 19 → 20) as the spine:
 first ship → AI design → local models → loop engineering → RAG → persistent agent. Surfaced as

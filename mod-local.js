@@ -635,7 +635,9 @@ QUERY:  question -> /api/embed -> cosine vs all vectors
   when irrelevant. Print the answer.
 - cosine in plain JS. No npm packages. Node 18+.
 DONE WHEN: index.js indexes 3 sample files and search.js answers
-a question about them with a citation.</pre></div>`,
+a question about them with a citation.</pre></div>
+<div class="callout"><span class="co-label">TESTED STARTER — known-good fallback</span>
+Scaffold prompt fighting you? Clone the tested skeleton and keep moving: <span class="dim">git clone https://github.com/numbpun/agentic-mentor-starters</span> — folder <span class="dim">spr-19-doc-search</span>. Its happy path was executed before publishing and every model-call slot is marked in the code. The prompt above stays the primary path — running your own scaffold is part of the training.</div>`,
   milestones: [
     { name: "Index builds", html: `<p>Run index.js on 3 real files first. Open index.json — chunks should read like coherent paragraphs, vectors should be long float arrays. Malformed chunks here poison everything downstream.</p>`, check: "index.json has readable, paragraph-shaped chunks with vectors" },
     { name: "Similarity sanity check", html: `<p>Before the answer layer: query something you KNOW is in one file. The right chunk must rank top-3. If not, your chunking is off (too big/small) or the embedding model isn't a real embedding model — fix before proceeding.</p>`, check: "A known passage ranks in the top 3 for its natural question" },

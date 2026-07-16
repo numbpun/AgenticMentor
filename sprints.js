@@ -207,7 +207,9 @@ target-repo/   calc.js + calc.test.js  (node:test, zero deps)</pre></div>
 Run: node loop.js "task text". No npm dependencies except the
 Anthropic SDK (leave the import commented until I wire it).
 DONE WHEN: node --test target-repo shows 1 failing test and
-node loop.js runs the mocked loop end to end.</pre></div>`,
+node loop.js runs the mocked loop end to end.</pre></div>
+<div class="callout"><span class="co-label">TESTED STARTER — known-good fallback</span>
+Scaffold prompt fighting you? Clone the tested skeleton and keep moving: <span class="dim">git clone https://github.com/numbpun/agentic-mentor-starters</span> — folder <span class="dim">spr-02-coding-loop</span>. Its happy path was executed before publishing and every model-call slot is marked in the code. The prompt above stays the primary path — running your own scaffold is part of the training.</div>`,
   milestones: [
     { name: "Loop skeleton cycles on mocks", html: `<p>Run the scaffold, then <span class="dim">node loop.js "fix divide"</span>. Watch it cycle through the states with mock responses and write trace.md. The control flow is now yours.</p>`, check: "Mocked loop completes and trace.md shows each state transition" },
     { name: "OBSERVE is real", html: `<p>Wire runTests() to actually execute <span class="dim">node --test target-repo</span> and parse pass/fail counts + the failure text. This grounding step is the loop's eyes — everything downstream depends on real output, not assumptions (MOD-06).</p>`, check: "Harness prints real test results including the seeded failure" },
@@ -636,7 +638,9 @@ cd ~/dotfiles &amp;&amp; git add -A &amp;&amp; git commit -m "agent team kit v1"
    prints their edges with sources. Mock-friendly.
 5. .env.example. DONE WHEN: mock pipeline produces graph.json and
    graph.html renders it.</pre></div>
-<p class="dim">Sample notes are bundled so the sprint never blocks on "I don't have notes" — swap in your real notes/ at milestone 5.</p>`,
+<p class="dim">Sample notes are bundled so the sprint never blocks on "I don't have notes" — swap in your real notes/ at milestone 5.</p>
+<div class="callout"><span class="co-label">TESTED STARTER — known-good fallback</span>
+Scaffold prompt fighting you? Clone the tested skeleton and keep moving: <span class="dim">git clone https://github.com/numbpun/agentic-mentor-starters</span> — folder <span class="dim">spr-05-knowledge-graph</span>. Its happy path was executed before publishing and every model-call slot is marked in the code. The prompt above stays the primary path — running your own scaffold is part of the training.</div>`,
   milestones: [
     { name: "Mock pipeline renders a graph", html: `<p>Run <span class="dim">node build-graph.js sample-notes</span>, open graph.html. You should see a connected map with clickable nodes. All plumbing proven, zero tokens spent.</p>`, check: "Mock graph renders and node click shows edges + sources" },
     { name: "Real extraction", html: `<div class="code-wrap"><div class="code-title">PROMPT — the extraction call (wire into extract())</div>

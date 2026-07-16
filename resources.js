@@ -219,5 +219,11 @@ RESOURCES.push(
   { id: "oauth-gmail-api-scopes", title: "Gmail API scopes reference", url: "https://developers.google.com/gmail/api/auth/scopes",
     category: "official-docs", publisher: "developers.google.com", official: true,
     topics: ["integrations", "oauth"], relatedModules: ["m13"], relatedSprints: ["inbox-intel"],
-    level: "intermediate", whyUseful: "Scope strings and sensitivity classes — gmail.readonly is a restricted scope; source for m13l1's gotcha.", dateChecked: "2026-07-14" }
+    level: "intermediate", whyUseful: "Scope strings and sensitivity classes — gmail.readonly is a restricted scope; source for m13l1's gotcha.", dateChecked: "2026-07-14" },
+  { id: "starters-monorepo", title: "Agentic Mentor starter repos", url: "https://github.com/numbpun/agentic-mentor-starters",
+    category: "official-repository", publisher: "github.com/numbpun", official: true,
+    topics: ["starters", "scaffolds"], relatedModules: [], relatedSprints: ["coding-loop", "knowledge-graph", "doc-search", "local-jarvis", "voice-cs"],
+    level: "beginner", whyUseful: "Tested, known-good skeletons for the five flagship sprints — happy paths executed before publishing; model-call slots marked.", dateChecked: "2026-07-14",
+    license: "MIT",
+    warnings: ["Skeletons, not solutions — each README states what is deliberately left for the learner."] }
 );
