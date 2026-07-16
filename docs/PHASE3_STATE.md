@@ -68,7 +68,14 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` landed (committed) · no
 - [x] **Docs current** — CURRENT_CURRICULUM · CURRENT_PROJECTS · DECISIONS (D20–D24) ·
   KNOWN_ISSUES (items 3+4 closed; new honest items 4b/6b/6c) · RESOURCE_REGISTRY_STATUS
   (Phase 3 batch documented incl. the weak-verification video class).
-- [~] **PR opened to main** — in progress
+- [~] **PR opened to main** — BLOCKED on a user decision: the site repo has NO git remote,
+  and pushing it to a new GitHub repo was (correctly) denied by the permission system —
+  only the starters repo was user-approved for publishing. Everything is staged: the PR
+  body is ready at docs/PHASE3_PR_BODY.md; once the user names/creates a remote, the PR is:
+  `git remote add origin <URL> && git push -u origin main claude/pensive-albattani-56a877 &&
+  gh pr create --base main --head claude/pensive-albattani-56a877 -t "Phase 3" -F docs/PHASE3_PR_BODY.md`.
+  Alternative if the repo should stay local: review the branch and merge with
+  `git merge --no-ff claude/pensive-albattani-56a877` from main.
 
 ## Commit log
 
