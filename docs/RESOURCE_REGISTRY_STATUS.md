@@ -1,60 +1,89 @@
-# RESOURCE REGISTRY STATUS
+# RESOURCE REGISTRY STATUS — Phase 2 verification (2026-07-11) + Phase 3 batch (2026-07-14)
 
-State of external resources (links, repos, tutorials) referenced by the curriculum, as of the
-`pre-curriculum-reconstruction` tag.
+Method: every distinct URL in the curriculum was checked. Legacy lesson links (below)
+were verified by HTTP status (following redirects) plus a relevance review against the
+lesson that cites them; topic-critical links (Hermes, OpenClaw, Ollama, F5-TTS licenses)
+were additionally content-verified via full fetches. New Phase 2 content (mod-*.js,
+sprint resources) embedded only URLs verified the same day; each entry carries
+dateChecked. Registry size: see RESOURCES at runtime (#/resources page) — 135 after Phase 3.
 
-## Summary
+## Phase 3 batch (2026-07-14) — 16 new URLs, all content-verified same day
 
-- **Where resources live:** every lesson has a `resources` array (2–4 entries) in `data.js`,
-  rendered as `.res-card` links. **Sprint pages have zero resource cards** — by design gap, to be
-  fixed in NEXT_PHASE item 3.
-- **Verification status: NONE are programmatically verified.** URLs were chosen from well-known,
-  stable sources during authoring; no link checker has run; no content has been re-skimmed for
-  currency. Treat every link as "plausible, unverified."
+- Google OAuth set (m13l1): gmail quickstart-nodejs, identity/protocols/oauth2 (7-day
+  Testing expiry confirmed on-page), gmail api/auth/scopes (readonly = restricted class
+  confirmed).
+- Frameworks set (m26): docs.langchain.com langchain/langgraph overview + persistence +
+  retrieval, github langgraph, developers.llamaindex.ai framework + understanding/rag,
+  github llama_index. NOTE: both vendors moved doc domains mid-2026 — old URLs redirect;
+  registry warnings capture this. Expect drift here first.
+- Starters: github.com/numbpun/agentic-mentor-starters (ours; fetch-confirmed public).
+- Courses: DeepLearning.AI spec-driven (free audit confirmed), LangChain Academy
+  intro-to-langgraph (free confirmed).
+- Videos (8 YouTube IDs): verified by URL fetch — page exists + title on-topic. Channel
+  attribution NOT scrape-verifiable; all flagged official:false with an explicit warning.
+  This is the weakest verification class in the registry, by design disclosure.
 
-## Inventory by source domain (lesson resources)
+## Legacy lesson URLs (data.js, m1–m14)
 
-| Domain | Used for | Risk |
+| Status | URL | Modules |
 |---|---|---|
-| anthropic.com/engineering | Building Effective Agents, multi-agent research system | Low — stable essays |
-| code.claude.com/docs | Claude Code best practices, subagents, skills, MCP | Medium — doc paths get reorganized |
-| platform.claude.com/docs | Pricing, caching, token counting, memory tool, tool use | Medium — paths + prices drift |
-| anthropic.skilljar.com | Free official courses (101, In Action, subagents, MCP) | Low–medium |
-| deeplearning.ai | Claude Code course | Low |
-| hamel.dev | Evals + error analysis essay | Low |
-| promptfoo.dev | Eval harness docs | Low |
-| graphacademy.neo4j.com, microsoft.github.io/graphrag | Graph learning | Low |
-| sqlite.org, datasette.io | User-owned data | Low |
-| simonwillison.net | Prompt injection series | Low |
-| owasp.org | LLM Top 10 | Low |
-| developers.google.com | Gmail + Calendar API guides | Medium — Google reshuffles docs |
-| opensource.guide, github.com (first-contributions, servers, remotion), docs.github.com | OSS + tools | Low |
-| threejs.org, threejs-journey.com, bruno-simon.com | 3D | Low |
-| remotion.dev, docs.manim.community, youtube.com (one Manim tutorial) | Video | Medium (YouTube link most fragile) |
-| vercel.com, netlify.com, pages.github.com, git-scm.com | Deploy/git | Low |
-| alexop.dev | Community customization guide | Medium — personal blog |
+| 200 | https://www.anthropic.com/engineering/building-effective-agents | m1, m3, m4, m6, m7, m8, m9, m10 |
+| 200 | https://anthropic.skilljar.com/claude-code-101 | m1, m4 |
+| 200 | https://code.claude.com/docs/en/best-practices | m1, m2, m3, m6, m7, m9 |
+| 200 | https://anthropic.skilljar.com/claude-code-in-action | m1, m3, m4 |
+| 200 | https://www.deeplearning.ai/courses/claude-code-a-highly-agentic-coding-assistant/ | m1 |
+| 200 | https://alexop.dev/posts/claude-code-customization-guide-claudemd-skills-subagents/ | m2 |
+| 200 | https://code.claude.com/docs/en/sub-agents | m2, m6 |
+| 200 | https://anthropic.skilljar.com/introduction-to-subagents | m2 |
+| 200 | https://www.anthropic.com/engineering/multi-agent-research-system | m2, m3, m6, m9 |
+| 200 | https://anthropic.skilljar.com/ | m2, m8 |
+| 200 | https://code.claude.com/docs/en/skills | m2, m12 |
+| 200 | https://git-scm.com/docs/git-worktree | m3 |
+| 200 | https://platform.claude.com/docs/en/agents-and-tools/tool-use/memory-tool | m4, m11 |
+| 200 | https://platform.claude.com/docs/en/about-claude/pricing | m5, m10 |
+| 200 | https://platform.claude.com/docs/en/build-with-claude/prompt-caching | m5 |
+| 200 | https://platform.claude.com/docs/en/build-with-claude/token-counting | m5 |
+| 200 | https://code.claude.com/docs/en/quickstart | m7 |
+| 200 | https://vercel.com/docs/deployments | m7 |
+| 200 | https://app.netlify.com/drop | m7 |
+| 200 | https://pages.github.com/ | m7 |
+| 200 | https://bruno-simon.com/ | m8 |
+| 200 | https://threejs-journey.com/ | m8 |
+| 200 | https://threejs.org/manual/ | m8 |
+| 200 | https://www.remotion.dev/docs/the-fundamentals | m8 |
+| 200 | https://github.com/remotion-dev/remotion | m8 |
+| 200 | https://docs.manim.community/en/stable/tutorials/quickstart.html | m8 |
+| 200 | https://www.youtube.com/watch?v=rUsUrbWb2D4 | m8 |
+| 200 | https://code.claude.com/docs/en/mcp | m8 |
+| 200 | https://github.com/modelcontextprotocol/servers | m8 |
+| 200 | https://modelcontextprotocol.io/docs/develop/build-server | m8, m13 |
+| 200 | https://anthropic.skilljar.com/introduction-to-model-context-protocol | m8 |
+| 200 | https://hamel.dev/blog/posts/evals/ | m10 |
+| 200 | https://www.promptfoo.dev/docs/intro/ | m10 |
+| 200 | https://graphacademy.neo4j.com/ | m11 |
+| 200 | https://microsoft.github.io/graphrag/ | m11 |
+| 200 | https://www.sqlite.org/docs.html | m11 |
+| 200 | https://datasette.io/ | m11 |
+| 200 | https://modelcontextprotocol.io/ | m12 |
+| 200 | https://simonwillison.net/series/prompt-injection/ | m12, m13 |
+| 200 | https://owasp.org/www-project-top-10-for-large-language-model-applications/ | m12 |
+| 200 | https://developers.google.com/gmail/api/guides | m13 |
+| 200 | https://developers.google.com/calendar/api/guides/overview | m13 |
+| 200 | https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview | m13 |
+| 200 | https://opensource.guide/how-to-contribute/ | m14 |
+| 200 | https://github.com/firstcontributions/first-contributions | m14 |
+| 200 | https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/about-pull-requests | m14 |
 
-Also referenced inside sprint *content* (not as resource cards): frankfurter.app and open-meteo
-(suggested free APIs in SPR-11 — unverified availability), `npx create-video` (Remotion, SPR-12),
-`gh` CLI (SPR-14), Node 22+ `node:sqlite` (SPR-06).
+## Broken links found & fixed
 
-## Known holes
+- `https://platform.claude.com/docs/en/pricing` (m5l1, m11l1) returned **404** → replaced in data.js with `https://platform.claude.com/docs/en/about-claude/pricing` (verified 200).
+- 2026-07-13 (merge, D19): the same dead path was also mentioned as **prose** in `labs.js`
+  (LAB-B token calculator caption) — now points at `/docs/en/about-claude/pricing`. An
+  independent re-check of the legacy URL pool on 2026-07-13 confirmed all still return 200.
 
-1. **No sprint-level resources** — every sprint needs 2–4 verified links (repo to study, official
-   docs, one tutorial) after link verification.
-2. **Hermes Agent / OpenClaw: zero links anywhere** (deliberate, D9). The registry work must
-   locate + verify their canonical repos/docs before any coverage is written.
-3. **Prices/model names in MOD-05 and LAB-B** are point-in-time (Haiku 4.5 / Sonnet / Opus 4.8 at
-   $1/$5, $3/$15, $5/$25 per MTok); lessons tell users to verify live, but the numbers should be
-   re-checked each major revision.
-4. **No registry file yet** — when verification runs, record results here as a table:
-   url | first-verified | last-verified | status | used-by (lesson/sprint ids).
+## Notes
 
-## Verification procedure (for the next session)
-
-1. Extract all URLs: `grep -oE 'https?://[^"]+' data.js sprints.js | sort -u`
-2. HTTP-check each (curl -sIL, follow redirects, record final status/URL).
-3. Skim each 200 for topical match with its `desc`.
-4. Replace or drop dead/drifted links; update this file's inventory + add the registry table.
-5. Then add per-sprint resource cards (requires a small `resources` field + renderer addition —
-   trivial, mirrors lesson rendering).
+- All other 46 distinct legacy URLs returned 200 (after redirects).
+- Community resources (simonwillison.net, hamel.dev, alexop.dev, bruno-simon.com, threejs-journey.com, YouTube, firstcontributions, opensource.guide) are flagged `official: false` in the registry with a community warning.
+- Known license cautions recorded in the registry: F5-TTS pretrained models are CC-BY-NC (code is MIT); Piper voices carry per-voice licenses; Ollama model licenses vary per model; Remotion has company license terms; Open-Meteo is free for non-commercial use.
+- Fast-moving install commands (Hermes, OpenClaw, Ollama) are deliberately referenced to their live READMEs rather than frozen into content, per the authoring contract.

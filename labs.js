@@ -120,7 +120,7 @@ const LabRenderers = {
       <div class="lesson-head">
         <div class="kicker">LAB-B // TOKEN ECONOMY CALCULATOR</div>
         <h1>What does your workflow cost?</h1>
-        <p class="dim" style="margin-top:10px">Approximate pricing — the point is the <em>ratios</em>: model routing and warm caches move real money. Verify live prices at platform.claude.com/docs/en/pricing.</p>
+        <p class="dim" style="margin-top:10px">Approximate pricing — the point is the <em>ratios</em>: model routing and warm caches move real money. Verify live prices at platform.claude.com/docs/en/about-claude/pricing.</p>
       </div>
       <div class="lab-panel">
         <div class="calc-grid">

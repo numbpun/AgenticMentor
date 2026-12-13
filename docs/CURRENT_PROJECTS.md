@@ -1,48 +1,59 @@
-# CURRENT PROJECTS — Shipping Sprint inventory
+# CURRENT PROJECTS — Shipping Sprint inventory (post Phase 3, 2026-07-14)
 
-All sprints live in `sprints.js` (`SPRINTS` array), route `#/sprint/:id`, rendered by
-`renderSprint()` in `app.js`. Every sprint has the full 12-section template (target, time budget,
-MUV, architecture, starter, 5 milestones with checkpoints, tests, ship, understand, improve,
-pattern) — none is a stub.
+29 sprints, all on the full template (target, time budget, MUV, architecture-with-rationale
++ default stack + alternative, agent-scaffold starter + repo plan, 5–8 milestones with
+commands/expected-output/checkpoints, tests incl. failure/recovery, **troubleshoot table**,
+ship step, understand, improve, pattern, **verified resources with official flags +
+checked dates**, **meta chips**: difficulty / cost / LOCAL-CLOUD-HYBRID / OS / hardware).
+Phase 3 added to every sprint: a **SPEC** (numbered pass/fail criteria derived from MUV
+MUST + tests + milestone checks; security properties are their own lines) and an
+**EVALUATE WHAT YOU SHIPPED** section whose checks walk the spec — backed by a MARK AS
+VERIFIED control writing `sprintId:verified` (distinct from self-attested `:shipped`, D23).
+Golden-path sprints carry a **compound** "build on your last artifact" callout (D21).
+Rendered by `renderSprint()`; indexed by stage at `#/sprints`.
 
-**Shared caveats (apply to ALL sprints):**
-- *Code exists?* **No** — sprints are guided builds; the learner's agent scaffolds the code from
-  embedded prompts. The site ships no starter archives (decision D7).
-- *Setup tested?* **No** — instructions are design-reviewed, not executed end to end by a user.
-  This is a top NEXT_PHASE item ("deepen every flagship project").
-- *Resources attached?* **No dedicated resource cards on sprint pages** (lessons carry the
-  resource links; sprints link prereq modules). Adding verified per-sprint repos/docs/tutorials is
-  a NEXT_PHASE item.
+## Legacy sprints SPR-01..14 (deepened this phase)
 
-| Code / id | Title → Outcome | Mock? | Related modules | Missing details / notes |
+All 14 gained meta + troubleshoot + resources. Content otherwise untouched except SPR-08's
+pointer to the new real runtimes. Known per-sprint risks now live in each troubleshoot
+table (Node 22+ for SPR-06, canvas fallback for SPR-05, /cost fallback for SPR-04, mock
+fallback for SPR-11's public APIs, etc.). The broken pricing URL (m5/m11) was found and
+fixed during link verification.
+
+## New sprints (Phase 2)
+
+| Code / id | Stage | Outcome | Mock? | Meta |
 |---|---|---|---|---|
-| SPR-01 `ai-tool` | Ship an AI Tool → deployed paste-in/useful-out AI tool at a public URL (Vercel + serverless fn) | no | m1, m2, m7 | Vercel CLI steps unverified against current CLI version |
-| SPR-02 `coding-loop` | Self-Repairing Coding Loop → CLI loop harness (plan/edit/test/repair, cap, trace) on a seeded repo | no | m1, m6, m9 | Node `node:test` assumed; exact SDK wiring left to learner |
-| SPR-03 `onboarding-agent` | Repo Onboarding Agent → installed subagent + /onboard skill producing cited ONBOARD.md | no | m2, m6 | Complete agent file embedded in page; strongest "works as written" candidate |
-| SPR-04 `agent-team` | Agent Project Team → 4-role pipeline + measured solo-agent comparison (COMPARISON.md) | no | m3, m6, m9 | Token-cost measurement relies on /cost; cross-check needed |
-| SPR-05 `knowledge-graph` | Personal Knowledge Graph → extractor + resolver + canvas graph.html + grounded ask.js | yes (sample notes) | m4, m11 | Canvas force-layout is nontrivial for an agent to one-shot; may need a fallback (SVG list view) |
-| SPR-06 `memory-vault` | Personal Memory Vault → SQLite+FTS5 vault, web UI, CLI, export/delete, agent protocol | no | m4, m11 | Requires Node 22+ for `node:sqlite` — stated in page, worth a version check step |
-| SPR-07 `tiny-model` | Train a Tiny Classifier → TF-IDF + logistic regression email-intent model + eval report | yes (synthetic dataset) | m10 | LLM-baseline step needs an API key; gradient-descent-from-scratch is the riskiest learner step |
-| SPR-08 `personal-runtime` | Personal Agent Runtime → tiered-permission agent core behind mock/local runtime adapters | yes (mock runtime) | m2, m12 | Hermes/OpenClaw adapters documented as interface only (ADAPTERS.md) — no real adapter exists |
-| SPR-09 `inbox-intel` | Inbox Intelligence → triage/actions/brief/drafts from mock mailbox incl. injection test | yes (mock mailbox) | m13, m6 | Real Gmail path described, not walked through (OAuth gap, same as m13) |
-| SPR-10 `day-planner` | Context-Aware Day Planner → deterministic checks + LLM proposals + approve/undo | yes (mock providers) | m13 | Timezone handling explicitly deferred to HARDENING |
-| SPR-11 `api-manager` | Dynamic Calculator & API Manager → tool registry + router + validator + cache + /toolbox skill | yes (FX/weather fallback; frankfurter.app + open-meteo suggested live) | m2, m13 | Suggested free APIs unverified for current availability |
-| SPR-12 `research-video` | Research-to-Video Pipeline → verified script → scenes.json → Remotion MP4 + captions | no | m6, m8 | Remotion scaffold (`npx create-video`) is a real dependency; TTS tool left open |
-| SPR-13 `site-3d` | Interactive 3D Website → deployed Three.js scroll site with flat-mode fallback, Lighthouse ≥85 | no | m7, m8 | Three.js CDN import-map snippet not pinned to a version |
-| SPR-14 `oss-contribution` | First Meaningful OSS Contribution → repro + minimal fix + failing-test proof + PR.md (human-gated submit) | no | m1, m6, m14 | Depends on `gh` CLI; outcome inherently depends on issue availability |
+| SPR-15 ai-landing | 1 | AI-designed landing page, deployed, tokens + before/after | no | BEG/FREE/CLOUD |
+| SPR-16 ui-rescue | 1 | Inconsistent starter UI → audited, rule-driven product | no | BEG/FREE/CLOUD |
+| SPR-17 local-utility | 2 | Private doc summarizer/extractor on Ollama, latency-measured | no | INT/FREE/LOCAL |
+| SPR-18 model-router | 2 | Task-classifying local model router with tuned routing table | no | INT/FREE/LOCAL |
+| SPR-19 doc-search | 4 | Offline semantic search + grounded cited answers over own notes | no | INT/FREE/LOCAL |
+| SPR-20 hermes-cli | 5 | Hermes install + isolated profile + tested custom skill + trace audit | no | INT/HYBRID |
+| SPR-21 hermes-briefing | 5 | Cron daily briefing: fresh-session prompt, audit files, kill switch | yes | INT/HYBRID |
+| SPR-22 openclaw-assistant | 5 | Fenced OpenClaw assistant: 1 channel, allowlist, approvals, revocation drill | no | INT/HYBRID |
+| SPR-23 openclaw-workflow | 5 | Scheduled workflow w/ explicit state, sentinel failures, security review | yes | INT/HYBRID |
+| SPR-24 agent-server | 6 | Tailnet-only VPS/spare-box server: systemd, secrets, backups, reboot-proof | no | INT/VPS $5 |
+| SPR-25 model-gateway | 6 | Ollama served over tailnet only, not-public proof, latency measured | no | INT/FREE/LOCAL |
+| SPR-26 local-jarvis | 7 | Push-to-talk local voice assistant: STT→Ollama→2 safe tools→TTS | no | ADV/FREE/LOCAL |
+| SPR-27 dictation | 7 | Offline push-to-talk dictation → clipboard, no audio stored | no | INT/FREE/LOCAL |
+| SPR-28 own-voice | 7 | Authorized personal voice (own recordings), consent + tested deletion | no | ADV/FREE/LOCAL/GPU |
+| SPR-29 voice-cs | 7 | Browser voice CS agent: disclose/ground/escalate/log; phone documented | yes | ADV/HYBRID |
 
-## Cross-linking (implemented)
+## Cross-linking
 
-- 18 lesson→sprint strips via `LESSON_SPRINTS` (bottom of `sprints.js`)
-- Module pages auto-list sprints whose `prereqs` include the module
-- LAB-A page links to SPR-04
-- Home renders all 14 sprint cards with time budgets / shipped state
+34 lesson→sprint strips (`LESSON_SPRINTS`); module pages list sprints by `prereqs`; sprint
+pages show stage, meta chips, prereq links, and next-sprint in canonical order.
 
-## Ops tools (labs — not projects, kept as utilities)
+## Shared caveats (honest)
 
-| Lab | Route | Status |
-|---|---|---|
-| LAB-A Orchestration Simulator | `#/lab/sim` | Watch-only illustration; now points to SPR-04; candidate for retirement in reconstruction |
-| LAB-B Token Calculator | `#/lab/calc` | Working utility, tied to MOD-05 |
-| LAB-C Ship Timer | `#/lab/timer` | Working 3-hr countdown, persists reloads; tied to MOD-07 + all sprints |
-| LAB-D Venture Pipeline | `#/lab/pipeline` | Working kanban board, tied to MOD-08; sprints tell users to add cards |
+- Sprints are guided builds; starters remain agent-scaffold prompts (D7). Instructions are
+  design-reviewed and fact-verified where external tools are involved, but **not executed
+  end-to-end by a human learner this phase** — time budgets are estimates. Timebox
+  validation by real runs remains open work.
+- Hermes/OpenClaw sprints quote only commands verified against official docs 2026-07-11;
+  install one-liners deliberately defer to the live READMEs (fast-moving projects).
+- Mission scope consciously trimmed: Hermes sprints 3/5 and OpenClaw sprints 2/3 from the
+  Phase 2 brief are folded into SPR-20..23 as NICE/IMPROVE items rather than standalone
+  sprints (multi-profile, skill-learning-with-tests, multi-agent isolation, read-only ops
+  agent) — recorded here so nobody mistakes it for accidental omission.

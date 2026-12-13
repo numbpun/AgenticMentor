@@ -1,8 +1,17 @@
 # NEXT PHASE — Curriculum Reconstruction & Deepening
 
-Recorded 2026-07-11 at tag `pre-curriculum-reconstruction`. This is the agreed scope for the next
-major revision. **None of this has been started.** Preserve the design system, the 2–3-hour
+Recorded 2026-07-11 at tag `pre-curriculum-reconstruction`. **STATUS UPDATE (later same
+day): items 1, 3, 4, 5, and 6 are DONE; item 2 partially (troubleshooting/resources/meta
+added to all sprints; end-to-end human execution + stopwatch timeboxing still open); item
+7 done for new content (drills + troubleshoot everywhere), PROOF-only in legacy lessons.**
+See docs/module-migration-map.md and the Phase 2 decisions D13–D18. Preserve the design system, the 2–3-hour
 promise, the Shipping Sprint template, and the security posture (`DECISIONS.md`) throughout.
+
+**MERGE NOTE (2026-07-13):** this branch is Phase 2 plus the software fixes from a parallel
+session (404 page, keyboard-accessible checkboxes, collapsible nav stage groups, z-index
+tokens, labs.js pricing prose fix) — see D19. Remaining open work: item 2's human end-to-end
+sprint execution with stopwatch timings, legacy-lesson exercise upgrades (item 7), and a full
+accessibility audit.
 
 ## 1. Reconstruct old + new modules into ONE canonical learning path
 The core structural task (D4). Today's order is "original MOD-01–08, appended MOD-09–14," which

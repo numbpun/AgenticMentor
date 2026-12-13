@@ -4,8 +4,11 @@
 
 None. Vanilla ES5/ES6 JavaScript, no build step, no npm, no dependencies. One IIFE in `app.js`
 owns all behavior. Content is data: plain JS arrays of objects with HTML-string fields, loaded via
-classic `<script>` tags in `index.html` (order matters: `data.js` → `sprints.js` → `labs.js` →
-`app.js`).
+classic `<script>` tags in `index.html` (order matters: `data.js` → `resources.js` →
+`sprints.js` → `mod-design.js` → `mod-local.js` → `mod-persistent.js` → `mod-infra.js` →
+`mod-voice.js` → `labs.js` → `app.js`). The `mod-*.js` files push into the same
+`MODULES`/`SPRINTS`/`LESSON_SPRINTS`/`RESOURCES` globals; **render order everywhere comes
+from `STAGES` (defined in data.js), never from array order.**
 
 ## Files
 
@@ -13,8 +16,10 @@ classic `<script>` tags in `index.html` (order matters: `data.js` → `sprints.j
 |---|---|---|
 | `index.html` | Shell: rail + `#viewport`, fonts, script tags with `?v=N` cache-busting | — |
 | `app.js` | Router, nav, progress, page renderers, widgets | `route()`, `render()`, `renderHome/Module/Lesson/Sprint/Lab()`, `renderNav()`, `renderProgress()`, `enhanceCodeBlocks()` |
-| `data.js` | Curriculum | `MODULES` (14), `LABS` (4 descriptors) |
-| `sprints.js` | Projects | `SPRINTS` (14), `LESSON_SPRINTS` (lesson→sprint map) |
+| `data.js` | Core curriculum + canonical path | `MODULES` (m1–m14), `LABS` (4, LAB-A retired), `STAGES` (10) |
+| `resources.js` | Central resource registry | `RESOURCES` (registry entries w/ official flags, dateChecked) |
+| `mod-*.js` | Phase 2 curriculum (design/local/persistent/infra/voice) | push m15–m24 + SPR-15..29 |
+| `sprints.js` | Legacy projects (deepened) | `SPRINTS` (SPR-01..14 w/ meta/troubleshoot/resources), `LESSON_SPRINTS` |
 | `labs.js` | Lab implementations | `LabRenderers` = `{sim, calc, timer, pipeline}` |
 | `styles.css` | Entire design system (see `DESIGN_SYSTEM.md`) | CSS custom properties in `:root` |
 
@@ -22,7 +27,7 @@ classic `<script>` tags in `index.html` (order matters: `data.js` → `sprints.j
 
 Hash-based, parsed in `app.js:route()`:
 
-- `#/` home · `#/mod/:modId` · `#/lesson/:modId/:lessonId` · `#/lab/:labId` · `#/sprint/:sprintId`
+- `#/` home · `#/mod/:modId` · `#/lesson/:modId/:lessonId` · `#/lab/:labId` · `#/sprint/:sprintId` · `#/sprints` (index by stage) · `#/resources` (filterable registry)
 - Unknown → home (silent fallback). `hashchange` triggers full re-render of `#viewport` innerHTML;
   nav and progress re-render every navigation. No virtual DOM — pages are template strings.
 
